@@ -1,4 +1,10 @@
 package com.ineedtofindsomeonefor.test.normalsearch;
 
-public class NormalSearchBaseTest {
+import com.ineedtofindsomeonefor.test.BaseTest;
+
+public class NormalSearchBaseTest extends BaseTest {
+
+    public NormalSearchBaseTest() {
+        super("assertionFilePath");
+    }
 }

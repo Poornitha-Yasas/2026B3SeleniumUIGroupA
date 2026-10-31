@@ -1,4 +1,69 @@
 package com.ineedtofindsomeonefor.test;
 
+import com.ineedtofindsomeonefor.ui.models.TestData;
+import com.ineedtofindsomeonefor.ui.core.BrowserFactory;
+import com.ineedtofindsomeonefor.ui.utils.JsonHandler;
+import org.openqa.selenium.WebDriver;
+import org.testng.annotations.AfterClass;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
+import org.testng.asserts.SoftAssert;
+
+import java.lang.reflect.Method;
+import java.util.List;
+
 public class BaseTest {
+
+    protected final String assertionFilePath;
+
+    protected WebDriver driver;
+    protected SoftAssert softAssert;
+
+    public BaseTest(String assertionFilePath) {
+        this.assertionFilePath = assertionFilePath;
+    }
+
+    @BeforeClass(alwaysRun = true)
+    public void openBrowser(){
+        driver = BrowserFactory.createDriver();
+        driver.manage().window().maximize();
+        driver.get("https://test.ineedtofindsomeonefor.com/");
+    }
+
+    @BeforeMethod(alwaysRun = true)
+    public void initializeSoftAssert(){
+        softAssert = new SoftAssert();
+    }
+
+    @AfterMethod(alwaysRun = true)
+    public void verifySoftAssertions(){
+        if (softAssert != null) {
+            softAssert.assertAll();
+        }
+    }
+
+    @AfterClass(alwaysRun = true)
+    public void closeBrowser(){
+        try {
+            BrowserFactory.quitDriver();
+        } finally {
+            driver = null;
+        }
+    }
+
+    @DataProvider
+    public Object[][] commonDataProvider(Method method){
+        String testCaseId = method.getAnnotation(Test.class).description();
+        List<TestData> testDataList = JsonHandler.getTestDataListById(assertionFilePath, testCaseId);
+        Object[][] testDataArray = new Object[testDataList.size()][1];
+
+        for (int index = 0; index < testDataList.size(); index++) {
+            testDataArray[index][0] = testDataList.get(index);
+        }
+
+        return testDataArray;
+    }
 }

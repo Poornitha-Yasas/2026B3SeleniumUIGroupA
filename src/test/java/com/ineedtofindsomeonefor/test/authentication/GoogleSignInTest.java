@@ -1,4 +1,4 @@
 package com.ineedtofindsomeonefor.test.authentication;
 
-public class GoogleSignInTest {
+public class GoogleSignInTest extends AuthenticationBaseTest{
 }

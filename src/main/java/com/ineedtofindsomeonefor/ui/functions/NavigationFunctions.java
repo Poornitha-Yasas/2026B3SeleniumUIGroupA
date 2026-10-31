@@ -1,4 +1,18 @@
 package com.ineedtofindsomeonefor.ui.functions;
 
+import com.ineedtofindsomeonefor.ui.pages.LandingPage;
+import org.openqa.selenium.WebDriver;
+
 public class NavigationFunctions {
+
+    private final LandingPage landingPage;
+
+
+    public NavigationFunctions(WebDriver driver) {
+        this.landingPage = new LandingPage(driver);
+    }
+
+    public void navigateToSignInPage(){
+        landingPage.clickOnSignInMenuButton();
+    }
 }
