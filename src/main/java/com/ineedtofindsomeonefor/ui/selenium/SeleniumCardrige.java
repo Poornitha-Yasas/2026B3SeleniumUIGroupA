@@ -1,5 +1,6 @@
 package com.ineedtofindsomeonefor.ui.selenium;
 
+import com.ineedtofindsomeonefor.ui.core.BrowserFactory;
 import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;

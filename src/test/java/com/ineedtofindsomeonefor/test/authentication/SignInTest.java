@@ -25,6 +25,7 @@ public class SignInTest extends AuthenticationBaseTest{
                 testData.getLoginEmail(), testData.getLoginPassword());
         softAssert.assertEquals(homePage.getGreetingText(), testData.getGreetingText(),
                 "Greeting text mismatch");
+        setPassReason("Valid credentials signed the user in and the greeting matched the expected text.");
 
     }
 }
