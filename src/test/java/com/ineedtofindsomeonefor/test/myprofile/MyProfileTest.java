@@ -2,6 +2,7 @@ package com.ineedtofindsomeonefor.test.myprofile;
 
 import com.ineedtofindsomeonefor.ui.models.TestData;
 import com.ineedtofindsomeonefor.ui.pages.MyProfilePage;
+import com.ineedtofindsomeonefor.ui.pages.WorkSection;
 import org.testng.Assert;
 import org.testng.Reporter;
 import org.testng.annotations.Test;
@@ -1300,15 +1301,17 @@ public class MyProfileTest extends MyProfileBaseTest {
         String origin = pageUri.getScheme() + "://" + pageUri.getAuthority();
         boolean refreshedAfterSave = false;
         try {
-            // BrowserFactory enables native location permission in the temporary
-            // Chrome profile. Read the actual provider without DevTools overrides.
-            Object permission = ((JavascriptExecutor) driver).executeAsyncScript(
-                    "const done = arguments[arguments.length - 1];"
-                            + "navigator.permissions.query({name:'geolocation'}).then(result => done(result.state),"
-                            + "error => done('error: ' + error.name));");
-            Assert.assertEquals(permission, "granted", "TC_018 requires browser geolocation permission to be granted");
-            Reporter.log("[TC_018] Geolocation permission: " + permission + " for " + origin, true);
+            // Chrome can initially report prompt before its first native location request.
+            // Let that request apply the temporary profile's permission settings before asserting the state.
+            String permissionQuery = "const done = arguments[arguments.length - 1];"
+                    + "navigator.permissions.query({name:'geolocation'}).then(result => done(result.state),"
+                    + "error => done('error: ' + error.name));";
+            Object initialPermission = ((JavascriptExecutor) driver).executeAsyncScript(permissionQuery);
+            Reporter.log("[TC_018] Geolocation permission before location request: " + initialPermission, true);
             MyProfilePage.BrowserLocation currentLocation = myProfilePage.getCurrentBrowserLocation(testData.getGeolocationTimeoutSeconds());
+            Object permission = ((JavascriptExecutor) driver).executeAsyncScript(permissionQuery);
+            Assert.assertEquals(permission, "granted", "TC_018 requires geolocation permission after the native location request for " + origin);
+            Reporter.log("[TC_018] Geolocation permission after location request: " + permission + " for " + origin, true);
             double latitude = currentLocation.latitude();
             double longitude = currentLocation.longitude();
             Assert.assertTrue(Double.isFinite(latitude) && latitude >= -85 && latitude <= 85,
@@ -1543,6 +1546,779 @@ public class MyProfileTest extends MyProfileBaseTest {
             if (!refreshedAfterSave) {
                 myProfilePage.reload();
                 Reporter.log("[TC_020] Page refreshed after the incomplete test to clear unsaved work edits.", true);
+            }
+        }
+    }
+
+    @Test(description = "TC_021", dataProvider = "commonDataProvider")
+    public void verifyUserCannotAddMoreThanTwoLastWorks(TestData testData) throws InterruptedException {
+        long stepDelayMs = testData.getStepDelayMs();
+        Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
+        Assert.assertTrue("professional".equals(testData.getRole()) || "both".equals(testData.getRole()),
+                "TC_021 requires role professional or both");
+        String originalRole = myProfilePage.getRole();
+        try {
+            myProfilePage.selectRole(testData.getRole());
+            List<MyProfilePage.WorkEntry> originalWorks = myProfilePage.getLastWorkEntries();
+            int originalPreferredWorkCount = myProfilePage.getPreferredWorkCount();
+            final int maximumWorks = 2;
+            Reporter.log("[TC_021] Saved last-work count before setup: " + originalWorks.size(), true);
+            Reporter.log("[TC_021] Observation delay between steps: " + stepDelayMs + " ms", true);
+            Assert.assertTrue(originalWorks.size() <= maximumWorks,
+                    "The profile already contains more than the allowed two last works: " + originalWorks.size());
+
+            // Establish the two-card precondition through Add work. Setup cards are not saved.
+            while (myProfilePage.getLastWorkCount() < maximumWorks) {
+                Thread.sleep(stepDelayMs);
+                myProfilePage.addLastWork();
+                Reporter.log("[TC_021] Added temporary Work " + myProfilePage.getLastWorkCount()
+                        + " for the boundary precondition.", true);
+            }
+            Assert.assertEquals(myProfilePage.getLastWorkCount(), maximumWorks,
+                    "TC_021 requires exactly two cards before attempting a third work");
+            List<MyProfilePage.WorkEntry> worksAtLimit = myProfilePage.getLastWorkEntries();
+            Thread.sleep(stepDelayMs);
+            boolean addButtonDisplayed = myProfilePage.isAddLastWorkButtonDisplayed();
+            boolean addButtonEnabled = myProfilePage.isAddLastWorkButtonEnabled();
+            String buttonState = !addButtonDisplayed ? "hidden" : addButtonEnabled ? "enabled" : "disabled";
+            Reporter.log("[TC_021] Add work button at two entries: " + buttonState, true);
+            softAssert.assertTrue(!addButtonDisplayed || !addButtonEnabled,
+                    "Add work must be hidden or disabled at two last works. Actual button state: " + buttonState);
+
+            boolean clickAttempted = myProfilePage.attemptToAddAnotherLastWork();
+            Reporter.log("[TC_021] Third-work attempt: "
+                    + (clickAttempted ? "Native click attempted on Add work." : "Add work is hidden; a third entry cannot be requested."), true);
+            Thread.sleep(stepDelayMs);
+            int countAfterAttempt = myProfilePage.getLastWorkCount();
+            Reporter.log("[TC_021] Last-work count after the third-entry attempt: " + countAfterAttempt, true);
+            softAssert.assertEquals(countAfterAttempt, maximumWorks,
+                    "A third last-work card was added despite the two-work limit. Add work state: " + buttonState);
+            softAssert.assertEquals(myProfilePage.getLastWorkEntries(), worksAtLimit,
+                    "The existing work cards changed during the third-entry attempt");
+            softAssert.assertEquals(myProfilePage.getPreferredWorkCount(), originalPreferredWorkCount,
+                    "The third last-work attempt changed the preferred-work section");
+
+            myProfilePage.reload();
+            softAssert.assertEquals(myProfilePage.getRole(), originalRole, "TC_021 changed the saved profile role");
+            myProfilePage.selectRole(testData.getRole());
+            softAssert.assertEquals(myProfilePage.getLastWorkEntries(), originalWorks,
+                    "Original saved works changed or temporary setup cards persisted after refresh");
+            softAssert.assertEquals(myProfilePage.getPreferredWorkCount(), originalPreferredWorkCount,
+                    "The saved preferred-work count changed after refresh");
+            Reporter.log("[TC_021] Saved last-work count after refresh: " + myProfilePage.getLastWorkCount(), true);
+            Thread.sleep(stepDelayMs);
+            setPassReason("With two last-work cards present, Add work was " + buttonState
+                    + " and no third card could be added. The original saved works remained unchanged after refresh.");
+        } finally {
+            myProfilePage.reload();
+        }
+    }
+
+    @Test(description = "TC_022", dataProvider = "commonDataProvider")
+    public void verifyLastWorkTitleIsRequired(TestData testData) throws InterruptedException {
+        long stepDelayMs = testData.getStepDelayMs();
+        Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
+        Assert.assertTrue("professional".equals(testData.getRole()) || "both".equals(testData.getRole()),
+                "TC_022 requires role professional or both");
+        Assert.assertEquals(testData.getWorkTitle(), "", "TC_022 requires an empty workTitle");
+        Assert.assertNotNull(testData.getWorkDescription(), "Set workDescription for TC_022");
+        Assert.assertFalse(testData.getWorkDescription().isBlank(), "TC_022 requires a non-empty Description");
+        Assert.assertNotNull(testData.getWorkTitleErrorPattern(), "Set workTitleErrorPattern for TC_022");
+        Assert.assertFalse(testData.getWorkTitleErrorPattern().isBlank(), "workTitleErrorPattern must not be blank");
+        Pattern requiredTitleError = Pattern.compile(testData.getWorkTitleErrorPattern());
+        Assert.assertNotNull(testData.getProfileUpdateMessage(), "Set profileUpdateMessage for TC_022 cleanup");
+        Assert.assertFalse(testData.getProfileUpdateMessage().isBlank(), "profileUpdateMessage must not be blank");
+        String originalRole = myProfilePage.getRole();
+        Assert.assertTrue("professional".equals(originalRole) || "both".equals(originalRole),
+                "TC_022 needs a saved Professional/Both profile with valid specialties and a service-location pin");
+        List<MyProfilePage.WorkEntry> originalWorks = List.of();
+        int testWorkNumber = 0;
+        boolean saveAttempted = false;
+        boolean savedProfileUnchanged = false;
+        try {
+            myProfilePage.selectRole(testData.getRole());
+            originalWorks = myProfilePage.getLastWorkEntries();
+            // Precondition: at least one work must already be saved under My last two works.
+            Assert.assertFalse(originalWorks.isEmpty(),
+                    "TC_022 precondition: There must be at least one saved entry under My last two works."
+                            + " Add and save a work before running this test.");
+            int originalPreferredWorkCount = myProfilePage.getPreferredWorkCount();
+            Assert.assertTrue(originalWorks.size() <= 2, "The saved profile exceeds the two-work limit");
+            Reporter.log("[TC_022] Precondition met: At least one saved entry exists under My last two works.", true);
+            Assert.assertTrue(myProfilePage.getSelectedSpecialtyCount() > 0,
+                    "TC_022 setup requires a valid specialty so another validation cannot mask the Title error");
+            Assert.assertTrue(myProfilePage.hasSelectedServiceLocationPin(),
+                    "TC_022 setup requires a service-location pin so another validation cannot mask the Title error");
+            Reporter.log("[TC_022] Section: My last two works. Saved count before setup: " + originalWorks.size(), true);
+            Reporter.log("[TC_022] Observation delay between steps: " + stepDelayMs + " ms", true);
+            Thread.sleep(stepDelayMs);
+            testWorkNumber = originalWorks.size();
+            Assert.assertFalse(originalWorks.get(testWorkNumber - 1).title().isBlank(),
+                    "TC_022 requires the existing work to have a saved Title before clearing it");
+            Reporter.log("[TC_022] Test card: Existing saved Work " + testWorkNumber + ". Action: Remove its Title.", true);
+            myProfilePage.enterLastWorkTitle(testWorkNumber, testData.getWorkTitle());
+            Assert.assertEquals(myProfilePage.getLastWorkTitle(testWorkNumber), "", "The test work Title must be blank");
+            Thread.sleep(stepDelayMs);
+            myProfilePage.enterLastWorkDescription(testWorkNumber, testData.getWorkDescription());
+            Assert.assertEquals(myProfilePage.getLastWorkEntries().get(testWorkNumber - 1).description(),
+                    testData.getWorkDescription(), "Work Description was not entered correctly");
+            Reporter.log("[TC_022] Title: <empty>; Description: " + testData.getWorkDescription(), true);
+            Reporter.log("[TC_022] Expected: A visible validation error requiring the work Title.", true);
+
+            Thread.sleep(stepDelayMs);
+            saveAttempted = true;
+            String submissionResult = myProfilePage.submitAndWaitForLastWorkTitleResult(testWorkNumber);
+            if (myProfilePage.isRegistrationAgreementDisplayed()) {
+                myProfilePage.checkSeekerAgreement();
+                Thread.sleep(stepDelayMs);
+                myProfilePage.checkProfessionalAgreement();
+                Thread.sleep(stepDelayMs);
+                submissionResult = myProfilePage.confirmAgreementsAndWaitForProfileSaveResult();
+            }
+            String nativeValidation = myProfilePage.getLastWorkTitleValidationMessage(testWorkNumber);
+            String visibleError = myProfilePage.getProfileFormErrorIfPresent().trim();
+            boolean nativeTitleError = myProfilePage.isLastWorkTitleMissingValidationDisplayed(testWorkNumber)
+                    && nativeValidation != null && !nativeValidation.isBlank();
+            boolean titleErrorDisplayed = nativeTitleError || requiredTitleError.matcher(visibleError).matches();
+            Reporter.log("[TC_022] Actual save result: " + submissionResult, true);
+            Reporter.log("[TC_022] Visible error: " + (visibleError.isBlank() ? "<none>" : visibleError), true);
+            Reporter.log("[TC_022] Native Title validation: "
+                    + (nativeValidation == null || nativeValidation.isBlank() ? "<none>" : nativeValidation), true);
+            Reporter.log("[TC_022] Title-required error displayed: " + titleErrorDisplayed, true);
+
+            Thread.sleep(stepDelayMs);
+            // Keep the original form and its image URLs available for UI cleanup if saving removed a work.
+            String originalWindow = driver.getWindowHandle();
+            String profileUrl = driver.getCurrentUrl();
+            List<MyProfilePage.WorkEntry> savedWorks;
+            String savedRole;
+            int savedPreferredWorkCount;
+            driver.switchTo().newWindow(org.openqa.selenium.WindowType.TAB);
+            try {
+                driver.get(profileUrl);
+                myProfilePage.waitUntilLoaded();
+                savedRole = myProfilePage.getRole();
+                myProfilePage.selectRole(testData.getRole());
+                savedWorks = myProfilePage.getLastWorkEntries();
+                savedPreferredWorkCount = myProfilePage.getPreferredWorkCount();
+            } finally {
+                driver.close();
+                driver.switchTo().window(originalWindow);
+            }
+            boolean worksUnchanged = savedWorks.equals(originalWorks);
+            boolean editedWorkRemoved = savedWorks.equals(originalWorks.subList(0, testWorkNumber - 1));
+            savedProfileUnchanged = worksUnchanged && Objects.equals(savedRole, originalRole);
+            Reporter.log("[TC_022] Saved last-work count in a fresh tab: " + savedWorks.size(), true);
+            Reporter.log("[TC_022] Edited work removed from the saved profile: " + editedWorkRemoved, true);
+            Reporter.log("[TC_022] Original saved works unchanged: " + worksUnchanged, true);
+            softAssert.assertTrue(titleErrorDisplayed,
+                    "[TC_022] No validation error requiring Title was displayed when Title was blank and Description was filled."
+                            + " Actual save result: " + submissionResult
+                            + ". Visible error: " + (visibleError.isBlank() ? "<none>" : visibleError)
+                            + ". Edited work removed from the saved profile: " + editedWorkRemoved
+                            + ". Original saved works unchanged: " + worksUnchanged);
+            softAssert.assertTrue(worksUnchanged, editedWorkRemoved
+                    ? "Clearing the Title removed existing Work " + testWorkNumber
+                            + " from My last two works. Validation should prevent saving and retain the work."
+                    : "Clearing an existing work Title changed the saved works");
+            softAssert.assertEquals(savedRole, originalRole, "Saving an incomplete work changed the saved profile role");
+            softAssert.assertEquals(savedPreferredWorkCount, originalPreferredWorkCount,
+                    "Saving an incomplete last work changed the preferred-work section");
+            String actualValidation = nativeTitleError ? nativeValidation : visibleError;
+            setPassReason("Clearing the Title of an existing saved work displayed '" + actualValidation
+                    + "', and a fresh page confirmed that the edited work and all original saved details were retained.");
+        } finally {
+            if (saveAttempted && !savedProfileUnchanged) {
+                // The original form retains the original image URLs; restore through its native controls.
+                MyProfilePage.WorkEntry originalWork = originalWorks.get(testWorkNumber - 1);
+                myProfilePage.enterLastWorkTitle(testWorkNumber, originalWork.title());
+                myProfilePage.enterLastWorkDescription(testWorkNumber, originalWork.description());
+                myProfilePage.selectRole(originalRole);
+                myProfilePage.saveChanges(testData.getProfileUpdateMessage());
+                myProfilePage.reload();
+                Assert.assertEquals(myProfilePage.getRole(), originalRole, "TC_022 cleanup could not restore the profile role");
+                Assert.assertEquals(myProfilePage.getLastWorkEntries(), originalWorks,
+                        "TC_022 cleanup could not restore the original works and image URLs");
+                Reporter.log("[TC_022] Cleanup: Original work titles, descriptions, images, and role restored and verified after refresh.", true);
+            }
+            myProfilePage.reload();
+        }
+    }
+
+    @Test(description = "TC_023", dataProvider = "commonDataProvider")
+    public void verifyLastWorkAllowsMaximumThreeImages(TestData testData) throws InterruptedException, IOException {
+        long stepDelayMs = testData.getStepDelayMs();
+        Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
+        Assert.assertTrue("professional".equals(testData.getRole()) || "both".equals(testData.getRole()),
+                "TC_023 requires role professional or both");
+        Assert.assertNotNull(testData.getWorkImages(), "Set four workImages for TC_023");
+        Assert.assertEquals(testData.getWorkImages().size(), 4, "TC_023 requires four JPEG/PNG file paths");
+        List<Path> images = testData.getWorkImages().stream().map(path -> Path.of(path).toAbsolutePath().normalize()).toList();
+        Assert.assertEquals(images.stream().distinct().count(), 4L, "TC_023 requires four different image file paths");
+        for (Path image : images) {
+            Assert.assertTrue(Files.isRegularFile(image), "TC_023 image not found: " + image);
+            Assert.assertTrue(Files.size(image) > 0, "TC_023 image is empty: " + image);
+            try (ImageInputStream input = ImageIO.createImageInputStream(image.toFile())) {
+                Assert.assertNotNull(input, "Unable to read TC_023 image: " + image.getFileName());
+                Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+                Assert.assertTrue(readers.hasNext(), "TC_023 requires valid JPEG/PNG images: " + image.getFileName());
+                ImageReader reader = readers.next();
+                try {
+                    String format = reader.getFormatName();
+                    Assert.assertTrue(format.equalsIgnoreCase("JPEG") || format.equalsIgnoreCase("PNG"),
+                            "TC_023 only supports JPEG/PNG fixtures: " + image.getFileName());
+                } finally {
+                    reader.dispose();
+                }
+            }
+        }
+        Assert.assertNotNull(testData.getWorkImageLimitErrorPattern(), "Set workImageLimitErrorPattern for TC_023");
+        Assert.assertFalse(testData.getWorkImageLimitErrorPattern().isBlank(), "workImageLimitErrorPattern must not be blank");
+        Pattern limitError = Pattern.compile(testData.getWorkImageLimitErrorPattern());
+        Assert.assertNotNull(testData.getProfileUpdateMessage(), "Set profileUpdateMessage for TC_023");
+        Assert.assertFalse(testData.getProfileUpdateMessage().isBlank(), "profileUpdateMessage must not be blank");
+        try {
+            myProfilePage.selectRole(testData.getRole());
+            List<MyProfilePage.WorkEntry> originalWorks = myProfilePage.getLastWorkEntries();
+            int originalPreferredWorkCount = myProfilePage.getPreferredWorkCount();
+            Assert.assertTrue(originalWorks.size() <= 2, "The saved profile exceeds the two-work limit");
+            Assert.assertTrue(myProfilePage.getSelectedSpecialtyCount() > 0,
+                    "TC_023 requires a valid specialty before saving the work images");
+            Assert.assertTrue(myProfilePage.hasSelectedServiceLocationPin(),
+                    "TC_023 requires a service-location pin before saving the work images");
+            Reporter.log("[TC_023] Section: My last two works. Saved count before setup: " + originalWorks.size(), true);
+            Reporter.log("[TC_023] Observation delay between steps: " + stepDelayMs + " ms", true);
+            Thread.sleep(stepDelayMs);
+            if (originalWorks.isEmpty()) {
+                Assert.assertNotNull(testData.getWorkTitle(), "Set workTitle for the new TC_023 work");
+                Assert.assertFalse(testData.getWorkTitle().isBlank(), "The new work requires a non-empty Title");
+                Assert.assertNotNull(testData.getWorkDescription(), "Set workDescription for the new TC_023 work");
+                myProfilePage.addLastWork();
+                myProfilePage.enterLastWorkTitle(1, testData.getWorkTitle());
+                myProfilePage.enterLastWorkDescription(1, testData.getWorkDescription());
+                Reporter.log("[TC_023] Added a work card to save with its three images.", true);
+            }
+            final int workNumber = 1;
+            myProfilePage.clearLastWorkImages(workNumber);
+            Assert.assertEquals(myProfilePage.getLastWorkImageCounter(workNumber), "Images (0/3)",
+                    "TC_023 must start with zero image previews in the selected work");
+
+            for (int index = 0; index < 3; index++) {
+                Thread.sleep(stepDelayMs);
+                myProfilePage.uploadLastWorkImage(workNumber, images.get(index).toString());
+                Assert.assertEquals(myProfilePage.getLastWorkImageUrls(workNumber).size(), index + 1,
+                        "The valid image was not added to the work");
+                Assert.assertEquals(myProfilePage.getLastWorkImageCounter(workNumber), "Images (" + (index + 1) + "/3)",
+                        "The image counter did not update after a valid upload");
+                Reporter.log("[TC_023] Uploaded " + images.get(index).getFileName()
+                        + "; counter: " + myProfilePage.getLastWorkImageCounter(workNumber), true);
+            }
+            List<String> firstThreeImages = myProfilePage.getLastWorkImageUrls(workNumber);
+            Assert.assertTrue(myProfilePage.areLastWorkImagesLoaded(workNumber), "The first three uploaded image previews must load");
+            Assert.assertFalse(myProfilePage.getLastWorkTitle(workNumber).isBlank(),
+                    "The selected work requires a non-empty Title before saving");
+            List<MyProfilePage.WorkEntry> expectedSavedWorks = myProfilePage.getLastWorkEntries();
+            Thread.sleep(stepDelayMs);
+            Reporter.log("[TC_023] Action: Click Save Changes after uploading three images.", true);
+            String submissionResult = myProfilePage.submitAndWaitForLastWorkTitleResult(workNumber);
+            if (myProfilePage.isRegistrationAgreementDisplayed()) {
+                myProfilePage.checkSeekerAgreement();
+                Thread.sleep(stepDelayMs);
+                myProfilePage.checkProfessionalAgreement();
+                Thread.sleep(stepDelayMs);
+                submissionResult = myProfilePage.confirmAgreementsAndWaitForProfileSaveResult();
+            }
+            Reporter.log("[TC_023] Actual save result: " + submissionResult, true);
+            Thread.sleep(stepDelayMs);
+            myProfilePage.reload();
+            Assert.assertEquals(submissionResult, testData.getProfileUpdateMessage(),
+                    "Saving the three work images did not show the expected confirmation");
+            Assert.assertEquals(myProfilePage.getRole(), testData.getRole(), "The role did not persist after saving the work images");
+            Assert.assertEquals(myProfilePage.getLastWorkEntries(), expectedSavedWorks,
+                    "The work details or three uploaded image URLs did not persist after refresh");
+            Assert.assertEquals(myProfilePage.getLastWorkImageCounter(workNumber), "Images (3/3)",
+                    "The saved work must retain Images (3/3) after refresh");
+            Assert.assertTrue(myProfilePage.areLastWorkImagesLoaded(workNumber), "The three saved images must load after refresh");
+            Reporter.log("[TC_023] After Save Changes and refresh: Three saved images loaded; counter: "
+                    + myProfilePage.getLastWorkImageCounter(workNumber), true);
+            Thread.sleep(stepDelayMs);
+            boolean inputDisplayed = myProfilePage.isLastWorkImageInputDisplayed(workNumber);
+            boolean inputEnabled = myProfilePage.isLastWorkImageInputEnabled(workNumber);
+            boolean inputBlocked = !inputDisplayed || !inputEnabled;
+            String fourthResult = myProfilePage.attemptFourthLastWorkImage(workNumber, images.get(3).toString());
+            String visibleError = myProfilePage.getProfileFormErrorIfPresent().trim();
+            Reporter.log("[TC_023] Fourth file: " + images.get(3).getFileName() + ". Result: " + fourthResult, true);
+            Reporter.log("[TC_023] Image input at the limit: "
+                    + (!inputDisplayed ? "hidden" : inputEnabled ? "enabled" : "disabled"), true);
+            Thread.sleep(stepDelayMs);
+            softAssert.assertTrue(inputBlocked || limitError.matcher(visibleError).matches(),
+                    "The fourth image must be blocked by the control or rejected with a three-image-limit error. Actual result: " + fourthResult);
+            softAssert.assertEquals(myProfilePage.getLastWorkImageCounter(workNumber), "Images (3/3)",
+                    "The image counter exceeded or changed from the three-image limit");
+            softAssert.assertEquals(myProfilePage.getLastWorkImageUrls(workNumber), firstThreeImages,
+                    "The fourth selection added or replaced an image in the work");
+            softAssert.assertTrue(myProfilePage.areLastWorkImagesLoaded(workNumber), "The three allowed images should remain loaded");
+            Reporter.log("[TC_023] Counter after the fourth-selection attempt: "
+                    + myProfilePage.getLastWorkImageCounter(workNumber), true);
+
+            myProfilePage.reload();
+            softAssert.assertEquals(myProfilePage.getRole(), testData.getRole(), "The saved profile role changed after the fourth-image attempt");
+            softAssert.assertEquals(myProfilePage.getLastWorkEntries(), expectedSavedWorks,
+                    "The fourth-image attempt changed the saved work details or the three saved image URLs");
+            softAssert.assertEquals(myProfilePage.getLastWorkImageCounter(workNumber), "Images (3/3)",
+                    "The saved work image counter changed after the fourth-image attempt");
+            softAssert.assertTrue(myProfilePage.areLastWorkImagesLoaded(workNumber), "The three saved images should remain loaded");
+            softAssert.assertEquals(myProfilePage.getPreferredWorkCount(), originalPreferredWorkCount,
+                    "TC_023 changed the preferred-work section");
+            Reporter.log("[TC_023] The three saved images were retained after the fourth-selection attempt and refresh: "
+                    + myProfilePage.getLastWorkImageUrls(workNumber).equals(firstThreeImages), true);
+            Thread.sleep(stepDelayMs);
+            setPassReason("Three valid images uploaded, Save Changes succeeded, and Images (3/3) with the same loaded images"
+                    + " persisted after refresh. " + fourthResult + " The three saved images remained unchanged.");
+        } finally {
+            myProfilePage.reload();
+        }
+    }
+
+    @Test(description = "TC_024", dataProvider = "commonDataProvider", priority = 24)
+    public void verifyRemovingLastWorkPersistsEmptySection(TestData testData) throws InterruptedException {
+        verifyOnlyWorkRemoval("TC_024", testData, WorkSection.lastWorks(driver), WorkSection.preferredWorks(driver));
+    }
+
+    @Test(description = "TC_025", dataProvider = "commonDataProvider", priority = 25)
+    public void verifyAddingAndSavingPreferredWork(TestData testData) throws InterruptedException, IOException {
+        WorkSection preferred = WorkSection.preferredWorks(driver);
+        WorkSection last = WorkSection.lastWorks(driver);
+        try {
+            prepareWorkCase("TC_025", testData, true);
+            Assert.assertEquals(preferred.getCount(), 0,
+                    "TC_025 precondition: My preferred two works must have zero saved entries before adding Work 1");
+            Assert.assertTrue(preferred.isEmptyPlaceholderDisplayed(), "The empty preferred-work placeholder is missing");
+            Assert.assertNotNull(testData.getWorkTitle(), "Set workTitle for TC_025");
+            Assert.assertFalse(testData.getWorkTitle().isBlank(), "TC_025 requires a valid Title");
+            Assert.assertNotNull(testData.getWorkDescription(), "Set workDescription for TC_025");
+            Assert.assertFalse(testData.getWorkDescription().isBlank(), "TC_025 requires a Description");
+            Assert.assertNotNull(testData.getWorkImage(), "Set workImage for TC_025");
+            Path image = Path.of(testData.getWorkImage()).toAbsolutePath().normalize();
+            validateWorkImageFile(image);
+            List<MyProfilePage.WorkEntry> originalLastWorks = last.getEntries();
+            Thread.sleep(testData.getStepDelayMs());
+            preferred.add();
+            Assert.assertEquals(preferred.getCount(), 1, "Add work did not add exactly one preferred card");
+            Assert.assertEquals(preferred.getHeading(1), "Work 1", "The preferred card must be labeled Work 1");
+            Thread.sleep(testData.getStepDelayMs());
+            preferred.setTitle(1, testData.getWorkTitle());
+            Thread.sleep(testData.getStepDelayMs());
+            preferred.setDescription(1, testData.getWorkDescription());
+            Thread.sleep(testData.getStepDelayMs());
+            String imageUrl = preferred.uploadImage(1, image.toString());
+            Assert.assertEquals(preferred.getImageCounter(1), "Images (1/3)", "The preferred-image counter did not update");
+            Assert.assertTrue(preferred.imagesLoaded(1), "The uploaded preferred-work image did not load");
+            Reporter.log("[TC_025] Preferred Work 1 title: " + testData.getWorkTitle()
+                    + "; image: " + image.getFileName() + "; counter: " + preferred.getImageCounter(1), true);
+            List<MyProfilePage.WorkEntry> expected = preferred.getEntries();
+            Assert.assertEquals(expected.getFirst().title(), testData.getWorkTitle(), "Preferred Title was not entered correctly");
+            Assert.assertEquals(expected.getFirst().description(), testData.getWorkDescription(), "Preferred Description was not entered correctly");
+            Thread.sleep(testData.getStepDelayMs());
+            Assert.assertEquals(submitWorkProfile("TC_025", testData, preferred, 0), testData.getProfileUpdateMessage(),
+                    "Saving the new preferred work did not show the expected confirmation");
+            Thread.sleep(testData.getStepDelayMs());
+            myProfilePage.reload();
+            Assert.assertEquals(myProfilePage.getRole(), testData.getRole(), "The profile role did not persist");
+            softAssert.assertEquals(preferred.getEntries(), expected, "The preferred work details or image did not persist after refresh");
+            softAssert.assertEquals(preferred.getHeading(1), "Work 1", "The saved preferred-work heading changed");
+            softAssert.assertEquals(preferred.getImageCounter(1), "Images (1/3)", "The saved preferred-image counter changed");
+            softAssert.assertEquals(preferred.getImageUrls(1), List.of(imageUrl), "The uploaded preferred image URL did not persist");
+            softAssert.assertTrue(preferred.imagesLoaded(1), "The saved preferred-work image did not load");
+            softAssert.assertEquals(last.getEntries(), originalLastWorks, "Adding a preferred work changed My last two works");
+            Reporter.log("[TC_025] Preferred Work 1, its details, and Images (1/3) retained after refresh.", true);
+            Thread.sleep(testData.getStepDelayMs());
+            setPassReason("Preferred Work 1 '" + testData.getWorkTitle()
+                    + "' saved with Images (1/3), and its title, description, and loaded image persisted after refresh.");
+        } finally {
+            myProfilePage.reload();
+        }
+    }
+
+    @Test(description = "TC_026", dataProvider = "commonDataProvider", priority = 26)
+    public void verifyUserCannotAddMoreThanTwoPreferredWorks(TestData testData) throws InterruptedException, IOException {
+        WorkSection preferred = WorkSection.preferredWorks(driver);
+        WorkSection last = WorkSection.lastWorks(driver);
+        try {
+            prepareWorkCase("TC_026", testData, true);
+            Assert.assertNotNull(testData.getWorkTitle(), "Set workTitle for new TC_026 preferred works");
+            Assert.assertFalse(testData.getWorkTitle().isBlank(), "New preferred works require a non-empty Title");
+            Assert.assertNotNull(testData.getWorkDescription(), "Set workDescription for new TC_026 preferred works");
+            Assert.assertFalse(testData.getWorkDescription().isBlank(), "New TC_026 preferred works require a Description");
+            Assert.assertNotNull(testData.getWorkImage(), "Set workImage for TC_026");
+            Assert.assertFalse(testData.getWorkImage().isBlank(), "TC_026 workImage must not be blank");
+            Path image = Path.of(testData.getWorkImage()).toAbsolutePath().normalize();
+            validateWorkImageFile(image);
+            List<MyProfilePage.WorkEntry> original = preferred.getEntries();
+            List<MyProfilePage.WorkEntry> originalLast = last.getEntries();
+            Assert.assertTrue(original.size() <= 2, "The saved preferred-work count already exceeds two");
+            Reporter.log("[TC_026] Preferred-work count before setup: " + original.size(), true);
+            while (preferred.getCount() < 2) {
+                Thread.sleep(testData.getStepDelayMs());
+                preferred.add();
+                int number = preferred.getCount();
+                preferred.setTitle(number, testData.getWorkTitle() + " " + number);
+                preferred.setDescription(number, testData.getWorkDescription());
+                Reporter.log("[TC_026] Added preferred Work " + number
+                        + " with a valid Title and Description; it will be saved.", true);
+            }
+            Assert.assertEquals(preferred.getCount(), 2, "TC_026 requires exactly two preferred cards before saving");
+            Assert.assertEquals(preferred.getEntries().subList(0, original.size()), original,
+                    "Adding the missing preferred works changed existing saved details or images");
+            for (int number = 1; number <= 2; number++) {
+                if (preferred.getImageUrls(number).isEmpty()) {
+                    Thread.sleep(testData.getStepDelayMs());
+                    preferred.uploadImage(number, image.toString());
+                    Assert.assertEquals(preferred.getImageCounter(number), "Images (1/3)",
+                            "The preferred work image counter did not update after uploading an image");
+                    Reporter.log("[TC_026] Uploaded " + image.getFileName() + " for preferred Work "
+                            + number + "; counter: " + preferred.getImageCounter(number), true);
+                } else {
+                    Reporter.log("[TC_026] Preferred Work " + number + " already has "
+                            + preferred.getImageUrls(number).size() + " image(s); existing images retained.", true);
+                }
+                Assert.assertFalse(preferred.getImageUrls(number).isEmpty(),
+                        "Preferred Work " + number + " must have at least one image before saving");
+                Assert.assertTrue(preferred.imagesLoaded(number),
+                        "Preferred Work " + number + " image preview did not load");
+            }
+            List<MyProfilePage.WorkEntry> expectedSavedWorks = preferred.getEntries();
+            Assert.assertTrue(expectedSavedWorks.stream().allMatch(work -> !work.title().isBlank()),
+                    "Both preferred works require non-empty Titles so neither is discarded when saving");
+
+            Thread.sleep(testData.getStepDelayMs());
+            Assert.assertEquals(submitWorkProfile("TC_026", testData, preferred, 0), testData.getProfileUpdateMessage(),
+                    "Save Changes did not confirm saving both preferred works");
+            Thread.sleep(testData.getStepDelayMs());
+            myProfilePage.reload();
+            Assert.assertEquals(myProfilePage.getRole(), testData.getRole(), "The role did not persist after saving preferred works");
+            Assert.assertEquals(preferred.getCount(), 2, "Both preferred works must remain saved after refresh");
+            Assert.assertEquals(preferred.getEntries(), expectedSavedWorks,
+                    "The two preferred works, their details, or image URLs did not persist after refresh");
+            for (int number = 1; number <= 2; number++) {
+                Assert.assertFalse(preferred.getImageUrls(number).isEmpty(),
+                        "Preferred Work " + number + " lost its saved image after refresh");
+                Assert.assertTrue(preferred.imagesLoaded(number),
+                        "Preferred Work " + number + " saved image did not load after refresh");
+                Reporter.log("[TC_026] Saved preferred Work " + number + " after refresh: "
+                        + preferred.getImageCounter(number) + "; images loaded.", true);
+            }
+            Reporter.log("[TC_026] After Save Changes and refresh: Two preferred works with images are saved.", true);
+
+            Thread.sleep(testData.getStepDelayMs());
+            String state = preferred.getAddButtonState();
+            Reporter.log("[TC_026] Preferred Add work button at two saved entries: " + state, true);
+            softAssert.assertTrue(state.equals("hidden") || state.equals("disabled"),
+                    "Preferred Add work must be hidden or disabled at two saved entries. Actual state: " + state);
+            Reporter.log("[TC_026] Third preferred-work attempt: " + preferred.attemptThirdWork(), true);
+            Thread.sleep(testData.getStepDelayMs());
+            softAssert.assertEquals(preferred.getCount(), 2, "A third preferred-work card was added despite the two-work limit");
+            softAssert.assertEquals(preferred.getEntries(), expectedSavedWorks, "The third-entry attempt changed the two preferred cards");
+            myProfilePage.reload();
+            softAssert.assertEquals(myProfilePage.getRole(), testData.getRole(), "The saved profile role changed after the third-entry attempt");
+            softAssert.assertEquals(preferred.getCount(), 2, "The final refresh must retain both saved preferred works");
+            softAssert.assertEquals(preferred.getEntries(), expectedSavedWorks,
+                    "The two saved preferred works changed after the third-entry attempt and refresh");
+            for (int number = 1; number <= 2; number++) {
+                softAssert.assertFalse(preferred.getImageUrls(number).isEmpty(),
+                        "Preferred Work " + number + " must retain its image after the final refresh");
+                softAssert.assertTrue(preferred.imagesLoaded(number),
+                        "Preferred Work " + number + " saved images should load after the third-entry attempt");
+            }
+            softAssert.assertEquals(last.getEntries(), originalLast, "The preferred-work limit check changed My last two works");
+            Reporter.log("[TC_026] Saved preferred-work count after the third-entry attempt and refresh: " + preferred.getCount(), true);
+            Thread.sleep(testData.getStepDelayMs());
+            setPassReason("Two preferred works with valid Titles and loaded images were saved and retained after refresh. Add work was "
+                    + state + ", no third card was added, and both works and their images remained saved after the final refresh.");
+        } finally {
+            myProfilePage.reload();
+        }
+    }
+
+    @Test(description = "TC_027", dataProvider = "commonDataProvider", priority = 27)
+    public void verifyPreferredWorkTitleIsRequired(TestData testData) throws InterruptedException {
+        WorkSection preferred = WorkSection.preferredWorks(driver);
+        WorkSection last = WorkSection.lastWorks(driver);
+        String originalRole = myProfilePage.getRole();
+        Assert.assertTrue("professional".equals(originalRole) || "both".equals(originalRole),
+                "TC_027 requires a saved Professional/Both profile before testing preferred-work validation");
+        List<MyProfilePage.WorkEntry> originalPreferred = List.of();
+        List<MyProfilePage.WorkEntry> originalLast = List.of();
+        boolean saveAttempted = false;
+        boolean profileUnchanged = false;
+        final int workNumber = 1;
+        try {
+            prepareWorkCase("TC_027", testData, true);
+            Assert.assertEquals(testData.getWorkTitle(), "", "TC_027 requires an empty workTitle");
+            Assert.assertNotNull(testData.getWorkDescription(), "Set workDescription for TC_027");
+            Assert.assertFalse(testData.getWorkDescription().isBlank(), "TC_027 requires a Description");
+            Assert.assertNotNull(testData.getWorkTitleErrorPattern(), "Set workTitleErrorPattern for TC_027");
+            Assert.assertFalse(testData.getWorkTitleErrorPattern().isBlank(), "workTitleErrorPattern must not be blank");
+            Pattern titleErrorPattern = Pattern.compile(testData.getWorkTitleErrorPattern());
+            originalPreferred = preferred.getEntries();
+            originalLast = last.getEntries();
+            Reporter.log("[TC_027] Saved preferred-work count: " + originalPreferred.size(), true);
+            Assert.assertTrue(originalPreferred.size() <= 2, "The saved preferred-work count exceeds two");
+            Thread.sleep(testData.getStepDelayMs());
+            if (originalPreferred.isEmpty()) {
+                preferred.add();
+                Reporter.log("[TC_027] Opened a new preferred Work 1 card.", true);
+            } else {
+                Assert.assertFalse(originalPreferred.getFirst().title().isBlank(),
+                        "The saved preferred work must have a Title before clearing it");
+                Reporter.log("[TC_027] Editing existing preferred Work 1; its original details and images will be restored if needed.", true);
+            }
+            preferred.setTitle(workNumber, testData.getWorkTitle());
+            Thread.sleep(testData.getStepDelayMs());
+            preferred.setDescription(workNumber, testData.getWorkDescription());
+            Assert.assertEquals(preferred.getEntries().getFirst().title(), "", "Preferred Title is not blank");
+            Assert.assertEquals(preferred.getEntries().getFirst().description(), testData.getWorkDescription(), "Preferred Description was not entered correctly");
+            Reporter.log("[TC_027] Preferred Title: <empty>; Description: " + testData.getWorkDescription(), true);
+            Thread.sleep(testData.getStepDelayMs());
+            saveAttempted = true;
+            String result = submitWorkProfile("TC_027", testData, preferred, workNumber);
+            String nativeError = preferred.getTitleValidation(workNumber);
+            String visibleError = myProfilePage.getProfileFormErrorIfPresent().trim();
+            boolean nativeRequired = preferred.isTitleMissingValidationDisplayed(workNumber)
+                    && nativeError != null && !nativeError.isBlank();
+            boolean requiredErrorDisplayed = nativeRequired || titleErrorPattern.matcher(visibleError).matches();
+            Reporter.log("[TC_027] Expected: A validation message requiring the preferred-work Title.", true);
+            Reporter.log("[TC_027] Visible error: " + (visibleError.isBlank() ? "<none>" : visibleError), true);
+            Reporter.log("[TC_027] Native Title validation: " + (nativeError == null || nativeError.isBlank() ? "<none>" : nativeError), true);
+            Reporter.log("[TC_027] Title-required error displayed: " + requiredErrorDisplayed, true);
+            Thread.sleep(testData.getStepDelayMs());
+            WorkProfileSnapshot saved = readWorkProfileInFreshTab(testData.getRole());
+            boolean preferredUnchanged = saved.preferredWorks().equals(originalPreferred);
+            profileUnchanged = preferredUnchanged && saved.lastWorks().equals(originalLast) && saved.role().equals(originalRole);
+            boolean editedWorkRemoved = false;
+            if (!originalPreferred.isEmpty()) {
+                List<MyProfilePage.WorkEntry> remaining = new java.util.ArrayList<>(originalPreferred);
+                remaining.remove(workNumber - 1);
+                editedWorkRemoved = saved.preferredWorks().equals(remaining);
+            }
+            Reporter.log("[TC_027] Saved preferred-work count in a fresh tab: " + saved.preferredWorks().size(), true);
+            Reporter.log("[TC_027] Edited preferred work removed: " + editedWorkRemoved, true);
+            softAssert.assertTrue(requiredErrorDisplayed,
+                    "[TC_027] No Title-required validation was displayed for My preferred two works."
+                            + " Actual save result: " + result + ". Visible error: " + (visibleError.isBlank() ? "<none>" : visibleError)
+                            + ". Edited preferred work removed: " + editedWorkRemoved);
+            softAssert.assertTrue(preferredUnchanged, "Saving a blank preferred Title removed or changed the saved preferred work");
+            softAssert.assertEquals(saved.lastWorks(), originalLast, "Preferred Title validation changed My last two works");
+            softAssert.assertEquals(saved.role(), originalRole, "Saving an invalid preferred work changed the saved role");
+            setPassReason("A blank preferred-work Title displayed '" + (nativeRequired ? nativeError : visibleError)
+                    + "', and a fresh page confirmed that the saved works were retained.");
+        } finally {
+            if (saveAttempted && !profileUnchanged) {
+                if (originalPreferred.isEmpty()) {
+                    preferred.remove(workNumber);
+                } else {
+                    MyProfilePage.WorkEntry original = originalPreferred.getFirst();
+                    preferred.setTitle(workNumber, original.title());
+                    preferred.setDescription(workNumber, original.description());
+                }
+                myProfilePage.selectRole(originalRole);
+                Assert.assertEquals(submitWorkProfile("TC_027 cleanup", testData, preferred, 0),
+                        testData.getProfileUpdateMessage(), "TC_027 could not restore the original profile");
+                myProfilePage.reload();
+                Assert.assertEquals(myProfilePage.getRole(), originalRole, "TC_027 cleanup did not restore the original role");
+                Assert.assertEquals(preferred.getEntries(), originalPreferred, "TC_027 cleanup did not restore the preferred details and image URLs");
+                Assert.assertEquals(last.getEntries(), originalLast, "TC_027 cleanup did not restore My last two works");
+                Reporter.log("[TC_027] Cleanup: Original preferred-work titles, descriptions, images, and profile role restored after refresh.", true);
+            }
+            myProfilePage.reload();
+        }
+    }
+
+    @Test(description = "TC_028", dataProvider = "commonDataProvider", priority = 28)
+    public void verifyPreferredWorkAllowsMaximumThreeImages(TestData testData) throws InterruptedException, IOException {
+        WorkSection preferred = WorkSection.preferredWorks(driver);
+        WorkSection last = WorkSection.lastWorks(driver);
+        try {
+            prepareWorkCase("TC_028", testData, true);
+            Assert.assertNotNull(testData.getWorkImages(), "Set four workImages for TC_028");
+            Assert.assertEquals(testData.getWorkImages().size(), 4, "TC_028 requires four JPEG/PNG file paths");
+            List<Path> images = testData.getWorkImages().stream().map(file -> Path.of(file).toAbsolutePath().normalize()).toList();
+            Assert.assertEquals(images.stream().distinct().count(), 4L, "TC_028 requires four different image file paths");
+            for (Path image : images) {
+                validateWorkImageFile(image);
+            }
+            Assert.assertNotNull(testData.getWorkImageLimitErrorPattern(), "Set workImageLimitErrorPattern for TC_028");
+            Assert.assertFalse(testData.getWorkImageLimitErrorPattern().isBlank(), "workImageLimitErrorPattern must not be blank");
+            Pattern limitError = Pattern.compile(testData.getWorkImageLimitErrorPattern());
+            List<MyProfilePage.WorkEntry> originalLast = last.getEntries();
+            Assert.assertTrue(preferred.getCount() <= 2, "The saved preferred-work count exceeds two");
+            Thread.sleep(testData.getStepDelayMs());
+            if (preferred.getCount() == 0) {
+                Assert.assertNotNull(testData.getWorkTitle(), "Set workTitle for the new preferred card");
+                Assert.assertFalse(testData.getWorkTitle().isBlank(), "The preferred work requires a valid Title");
+                Assert.assertNotNull(testData.getWorkDescription(), "Set workDescription for the new preferred card");
+                preferred.add();
+                preferred.setTitle(1, testData.getWorkTitle());
+                preferred.setDescription(1, testData.getWorkDescription());
+            }
+            final int number = 1;
+            Assert.assertFalse(preferred.getEntries().getFirst().title().isBlank(), "The selected preferred work requires a saved Title");
+            preferred.clearImages(number);
+            Assert.assertEquals(preferred.getImageCounter(number), "Images (0/3)", "The preferred-image check must start at zero previews");
+            for (int index = 0; index < 3; index++) {
+                Thread.sleep(testData.getStepDelayMs());
+                preferred.uploadImage(number, images.get(index).toString());
+                Assert.assertEquals(preferred.getImageCounter(number), "Images (" + (index + 1) + "/3)",
+                        "A valid preferred image did not update the counter");
+                Assert.assertEquals(preferred.getImageUrls(number).size(), index + 1, "The preferred image was not added");
+                Reporter.log("[TC_028] Preferred Work 1 uploaded " + images.get(index).getFileName()
+                        + "; counter: " + preferred.getImageCounter(number), true);
+            }
+            Assert.assertTrue(preferred.imagesLoaded(number), "The three preferred image previews did not load");
+            List<MyProfilePage.WorkEntry> expected = preferred.getEntries();
+            List<String> firstThree = preferred.getImageUrls(number);
+            Thread.sleep(testData.getStepDelayMs());
+            Assert.assertEquals(submitWorkProfile("TC_028", testData, preferred, 0), testData.getProfileUpdateMessage(),
+                    "Save Changes did not confirm saving the three preferred images");
+            Thread.sleep(testData.getStepDelayMs());
+            myProfilePage.reload();
+            Assert.assertEquals(myProfilePage.getRole(), testData.getRole(), "The saved profile role changed");
+            Assert.assertEquals(preferred.getEntries(), expected, "The preferred work or three image URLs did not persist after refresh");
+            Assert.assertEquals(preferred.getImageCounter(number), "Images (3/3)", "The saved preferred counter must show Images (3/3)");
+            Assert.assertTrue(preferred.imagesLoaded(number), "The three saved preferred images did not load");
+            Reporter.log("[TC_028] Save Changes and refresh retained three loaded images and Images (3/3).", true);
+
+            Thread.sleep(testData.getStepDelayMs());
+            String inputState = preferred.getImageInputState(number);
+            String fourthResult = preferred.attemptFourthImage(number, images.get(3).toString());
+            String visibleError = myProfilePage.getProfileFormErrorIfPresent().trim();
+            Reporter.log("[TC_028] Fourth preferred-image selection: " + fourthResult, true);
+            Thread.sleep(testData.getStepDelayMs());
+            softAssert.assertTrue(!inputState.equals("enabled") || limitError.matcher(visibleError).matches(),
+                    "The fourth preferred image was not blocked or rejected with a three-image-limit error. Actual result: " + fourthResult);
+            softAssert.assertEquals(preferred.getImageCounter(number), "Images (3/3)", "The preferred-image counter exceeded or changed from three");
+            softAssert.assertEquals(preferred.getImageUrls(number), firstThree, "The fourth image was added or replaced an allowed image");
+            softAssert.assertTrue(preferred.imagesLoaded(number), "The three allowed preferred images should remain loaded");
+            myProfilePage.reload();
+            softAssert.assertEquals(myProfilePage.getRole(), testData.getRole(), "The fourth-image attempt changed the saved role");
+            softAssert.assertEquals(preferred.getEntries(), expected, "The fourth-image attempt changed the saved preferred works");
+            softAssert.assertEquals(preferred.getImageCounter(number), "Images (3/3)", "The saved preferred-image counter changed");
+            softAssert.assertTrue(preferred.imagesLoaded(number), "The saved preferred images should load after the final refresh");
+            softAssert.assertEquals(last.getEntries(), originalLast, "The preferred-image test changed My last two works");
+            Reporter.log("[TC_028] Saved preferred images retained after the fourth attempt and refresh: "
+                    + preferred.getImageUrls(number).equals(firstThree), true);
+            Thread.sleep(testData.getStepDelayMs());
+            setPassReason("Three preferred-work images saved and persisted with Images (3/3). "
+                    + fourthResult + " The saved images remained unchanged after refresh.");
+        } finally {
+            myProfilePage.reload();
+        }
+    }
+
+    @Test(description = "TC_029", dataProvider = "commonDataProvider", priority = 29)
+    public void verifyRemovingPreferredWorkPersistsEmptySection(TestData testData) throws InterruptedException {
+        verifyOnlyWorkRemoval("TC_029", testData, WorkSection.preferredWorks(driver), WorkSection.lastWorks(driver));
+    }
+
+    private void prepareWorkCase(String testId, TestData data, boolean saving) {
+        Assert.assertTrue(data.getStepDelayMs() >= 0, "stepDelayMs must be zero or greater");
+        Assert.assertTrue("professional".equals(data.getRole()) || "both".equals(data.getRole()),
+                testId + " requires role professional or both");
+        myProfilePage.selectRole(data.getRole());
+        Reporter.log("[" + testId + "] Observation delay between steps: " + data.getStepDelayMs() + " ms", true);
+        if (saving) {
+            Assert.assertNotNull(data.getProfileUpdateMessage(), "Set profileUpdateMessage for " + testId);
+            Assert.assertFalse(data.getProfileUpdateMessage().isBlank(), "profileUpdateMessage must not be blank");
+            Assert.assertTrue(myProfilePage.getSelectedSpecialtyCount() > 0,
+                    testId + " precondition: Configure a valid specialty before saving the Professional/Both profile");
+            Assert.assertTrue(myProfilePage.hasSelectedServiceLocationPin(),
+                    testId + " precondition: Configure a service-location pin before saving the profile");
+        }
+    }
+
+    private String submitWorkProfile(String testId, TestData data, WorkSection section, int titleNumber)
+            throws InterruptedException {
+        Reporter.log("[" + testId + "] Action: Click Save Changes for " + section.getLabel() + ".", true);
+        String result = titleNumber > 0 ? section.submitTitle(titleNumber) : section.submit();
+        if (myProfilePage.isRegistrationAgreementDisplayed()) {
+            myProfilePage.checkSeekerAgreement();
+            Thread.sleep(data.getStepDelayMs());
+            myProfilePage.checkProfessionalAgreement();
+            Thread.sleep(data.getStepDelayMs());
+            result = myProfilePage.confirmAgreementsAndWaitForProfileSaveResult();
+        }
+        Reporter.log("[" + testId + "] Actual save result: " + result, true);
+        return result;
+    }
+
+    private void verifyOnlyWorkRemoval(String testId, TestData data, WorkSection target, WorkSection other)
+            throws InterruptedException {
+        try {
+            prepareWorkCase(testId, data, true);
+            Assert.assertEquals(target.getCount(), 1, testId + " precondition: Exactly one saved entry must exist under "
+                    + target.getLabel() + " to verify the empty placeholder after removing Work 1");
+            List<MyProfilePage.WorkEntry> originalOther = other.getEntries();
+            Assert.assertEquals(target.getHeading(1), "Work 1", "The saved card must be labeled Work 1");
+            Reporter.log("[" + testId + "] Section: " + target.getLabel() + ". Saved Work 1 is present.", true);
+            Thread.sleep(data.getStepDelayMs());
+            target.remove(1);
+            Assert.assertEquals(target.getCount(), 0, "Remove did not delete the only work card from " + target.getLabel());
+            Assert.assertTrue(target.isEmptyPlaceholderDisplayed(), "No work items added yet. should appear after removing Work 1");
+            Thread.sleep(data.getStepDelayMs());
+            Assert.assertEquals(submitWorkProfile(testId, data, target, 0), data.getProfileUpdateMessage(),
+                    "Saving work removal did not show the expected confirmation");
+            Thread.sleep(data.getStepDelayMs());
+            myProfilePage.reload();
+            Assert.assertEquals(myProfilePage.getRole(), data.getRole(), "The profile role did not persist after saving removal");
+            softAssert.assertEquals(target.getCount(), 0, "The removed work reappeared after refresh in " + target.getLabel());
+            softAssert.assertTrue(target.isEmptyPlaceholderDisplayed(),
+                    target.getLabel() + " did not retain No work items added yet. after refresh");
+            softAssert.assertEquals(other.getEntries(), originalOther,
+                    "Removing from " + target.getLabel() + " changed " + other.getLabel());
+            Reporter.log("[" + testId + "] After refresh: " + target.getLabel()
+                    + " count=" + target.getCount() + "; empty placeholder displayed=" + target.isEmptyPlaceholderDisplayed(), true);
+            Thread.sleep(data.getStepDelayMs());
+            setPassReason("Work 1 was removed from " + target.getLabel()
+                    + ", Save Changes succeeded, and No work items added yet. remained visible after refresh.");
+        } finally {
+            myProfilePage.reload();
+        }
+    }
+
+    private record WorkProfileSnapshot(String role, List<MyProfilePage.WorkEntry> lastWorks,
+                                       List<MyProfilePage.WorkEntry> preferredWorks) { }
+
+    private WorkProfileSnapshot readWorkProfileInFreshTab(String displayRole) {
+        String originalWindow = driver.getWindowHandle();
+        String profileUrl = driver.getCurrentUrl();
+        driver.switchTo().newWindow(org.openqa.selenium.WindowType.TAB);
+        try {
+            driver.get(profileUrl);
+            myProfilePage.waitUntilLoaded();
+            String savedRole = myProfilePage.getRole();
+            myProfilePage.selectRole(displayRole);
+            return new WorkProfileSnapshot(savedRole, WorkSection.lastWorks(driver).getEntries(),
+                    WorkSection.preferredWorks(driver).getEntries());
+        } finally {
+            driver.close();
+            driver.switchTo().window(originalWindow);
+        }
+    }
+
+    private void validateWorkImageFile(Path image) throws IOException {
+        Assert.assertTrue(Files.isRegularFile(image), "Work image file not found: " + image);
+        Assert.assertTrue(Files.size(image) > 0, "Work image file is empty: " + image);
+        try (ImageInputStream input = ImageIO.createImageInputStream(image.toFile())) {
+            Assert.assertNotNull(input, "Unable to read work image: " + image.getFileName());
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+            Assert.assertTrue(readers.hasNext(), "A valid JPEG/PNG image is required: " + image.getFileName());
+            ImageReader reader = readers.next();
+            try {
+                String format = reader.getFormatName();
+                Assert.assertTrue(format.equalsIgnoreCase("JPEG") || format.equalsIgnoreCase("PNG"),
+                        "Work image format must be JPEG/PNG: " + image.getFileName());
+            } finally {
+                reader.dispose();
             }
         }
     }

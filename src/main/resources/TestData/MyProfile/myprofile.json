@@ -275,6 +275,124 @@
         "stepDelayMs": 5000
       }
     ]
+  },
+  {
+    "test_id": "TC_021",
+    "data": [
+      {
+        "role": "professional",
+        "stepDelayMs": 5000
+      }
+    ]
+  },
+  {
+    "test_id": "TC_022",
+    "data": [
+      {
+        "role": "professional",
+        "workTitle": "",
+        "workDescription": "Project details",
+        "workTitleErrorPattern": "(?is)(?=.*\\btitle\\b)(?=.*(?:required|mandatory|empty|blank|provide|enter|missing)).*",
+        "profileUpdateMessage": "Profile updated.",
+        "stepDelayMs": 5000
+      }
+    ]
+  },
+  {
+    "test_id": "TC_023",
+    "data": [
+      {
+        "role": "professional",
+        "workTitle": "Image upload limit check",
+        "workDescription": "Verify the maximum of three images per work.",
+        "profileUpdateMessage": "Profile updated.",
+        "workImages": [
+          "src/main/java/com/ineedtofindsomeonefor/ui/images/work-limit-01.jpeg",
+          "src/main/java/com/ineedtofindsomeonefor/ui/images/work-limit-02.jpeg",
+          "src/main/java/com/ineedtofindsomeonefor/ui/images/work-limit-03.jpeg",
+          "src/main/java/com/ineedtofindsomeonefor/ui/images/work-limit-04.jpeg"
+        ],
+        "workImageLimitErrorPattern": "(?is)(?=.*(?:image|photo|picture))(?=.*(?:3|three))(?=.*(?:max|limit|only|up to|exceed|more than)).*",
+        "stepDelayMs": 5000
+      }
+    ]
+  },
+  {
+    "test_id": "TC_024",
+    "data": [
+      {
+        "role": "professional",
+        "profileUpdateMessage": "Profile updated.",
+        "stepDelayMs": 5000
+      }
+    ]
+  },
+  {
+    "test_id": "TC_025",
+    "data": [
+      {
+        "role": "professional",
+        "profileUpdateMessage": "Profile updated.",
+        "stepDelayMs": 5000,
+        "workTitle": "Full Stack App Development",
+        "workDescription": "React + Node.js project",
+        "workImage": "src/main/java/com/ineedtofindsomeonefor/ui/images/image02.jpeg"
+      }
+    ]
+  },
+  {
+    "test_id": "TC_026",
+    "data": [
+      {
+        "role": "professional",
+        "workImage": "src/main/java/com/ineedtofindsomeonefor/ui/images/image02.jpeg",
+        "workTitle": "Preferred work",
+        "workDescription": "Saved preferred work for verifying the two-work limit.",
+        "profileUpdateMessage": "Profile updated.",
+        "stepDelayMs": 5000
+      }
+    ]
+  },
+  {
+    "test_id": "TC_027",
+    "data": [
+      {
+        "role": "professional",
+        "profileUpdateMessage": "Profile updated.",
+        "stepDelayMs": 5000,
+        "workTitle": "",
+        "workDescription": "Details only",
+        "workTitleErrorPattern": "(?is)(?=.*\\btitle\\b)(?=.*(?:required|mandatory|empty|blank|provide|enter|missing)).*"
+      }
+    ]
+  },
+  {
+    "test_id": "TC_028",
+    "data": [
+      {
+        "role": "professional",
+        "profileUpdateMessage": "Profile updated.",
+        "stepDelayMs": 5000,
+        "workTitle": "Preferred image limit check",
+        "workDescription": "Verify the maximum of three images per preferred work.",
+        "workImages": [
+          "src/main/java/com/ineedtofindsomeonefor/ui/images/work-limit-01.jpeg",
+          "src/main/java/com/ineedtofindsomeonefor/ui/images/work-limit-02.jpeg",
+          "src/main/java/com/ineedtofindsomeonefor/ui/images/work-limit-03.jpeg",
+          "src/main/java/com/ineedtofindsomeonefor/ui/images/work-limit-04.jpeg"
+        ],
+        "workImageLimitErrorPattern": "(?is)(?=.*(?:image|photo|picture))(?=.*(?:3|three))(?=.*(?:max|limit|only|up to|exceed|more than)).*"
+      }
+    ]
+  },
+  {
+    "test_id": "TC_029",
+    "data": [
+      {
+        "role": "professional",
+        "profileUpdateMessage": "Profile updated.",
+        "stepDelayMs": 5000
+      }
+    ]
   }
 ]
-

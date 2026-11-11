@@ -38,6 +38,9 @@ public class TestData {
     private String workTitle;
     private String workDescription;
     private String workImage;
+    private String workTitleErrorPattern;
+    private java.util.List<String> workImages;
+    private String workImageLimitErrorPattern;
     private String serviceRadiusInput;
     private String serviceRadiusErrorPattern;
     private int mapClickOffsetX;

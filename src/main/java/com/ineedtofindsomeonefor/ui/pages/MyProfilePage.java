@@ -438,7 +438,7 @@ public class MyProfilePage extends BasePage {
         return submitAndWaitForFieldValidationResult(COUNTRY_CODE, "country-code");
     }
 
-    private String submitAndWaitForFieldValidationResult(By fieldLocator, String fieldName) {
+    String submitAndWaitForFieldValidationResult(By fieldLocator, String fieldName) {
         clickSaveChanges();
         return waitForFieldValidationResult(fieldLocator, fieldName);
     }
@@ -965,6 +965,213 @@ public class MyProfilePage extends BasePage {
         selenium.click(ADD_LAST_WORK);
         new WebDriverWait(driver, PROFILE_TIMEOUT).withMessage("Add work did not create a card under My last two works")
                 .until(ignored -> getLastWorkCount() == previousCount + 1);
+    }
+
+    public record WorkEntry(String title, String description, List<String> imageUrls) { }
+
+    public List<WorkEntry> getLastWorkEntries() {
+        return driver.findElements(LAST_WORK_CARDS).stream().map(card -> new WorkEntry(
+                card.findElement(By.xpath(".//label[normalize-space()='Title']/following-sibling::input")).getDomProperty("value"),
+                card.findElement(By.xpath(".//label[normalize-space()='Description']/following-sibling::textarea")).getDomProperty("value"),
+                card.findElements(By.xpath(".//img[contains(concat(' ',normalize-space(@class),' '),' work-image-preview ')]"))
+                        .stream().map(image -> image.getDomAttribute("src")).toList())).toList();
+    }
+
+    public boolean isAddLastWorkButtonDisplayed() {
+        return selenium.isDisplayed(ADD_LAST_WORK);
+    }
+
+    public boolean isAddLastWorkButtonEnabled() {
+        return driver.findElements(ADD_LAST_WORK).stream().anyMatch(button -> button.isDisplayed() && button.isEnabled());
+    }
+
+    public boolean attemptToAddAnotherLastWork() {
+        List<WebElement> visibleButtons = driver.findElements(ADD_LAST_WORK).stream().filter(WebElement::isDisplayed).toList();
+        if (visibleButtons.isEmpty()) {
+            return false;
+        }
+        int previousCount = getLastWorkCount();
+        selenium.scrollToElement(ADD_LAST_WORK);
+        // Use a native click; do not bypass a disabled button's state.
+        visibleButtons.getFirst().click();
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(2))
+                    .until(ignored -> getLastWorkCount() != previousCount);
+        } catch (TimeoutException unchangedCount) {
+            // A blocked attempt is the expected result at the two-work limit.
+        }
+        return true;
+    }
+
+    private String lastWorkCardXpath(int workNumber) {
+        if (workNumber < 1) {
+            throw new IllegalArgumentException("Work card numbers start at 1");
+        }
+        return "(" + LAST_WORK_SECTION_XPATH
+                + "//div[contains(concat(' ',normalize-space(@class),' '),' work-item-card ')])[" + workNumber + "]";
+    }
+
+    private By lastWorkTitle(int workNumber) {
+        return By.xpath(lastWorkCardXpath(workNumber) + "//label[normalize-space()='Title']/following-sibling::input");
+    }
+
+    public String getLastWorkTitle(int workNumber) {
+        return selenium.waitUntilVisible(lastWorkTitle(workNumber), PROFILE_TIMEOUT).getDomProperty("value");
+    }
+
+    public void enterLastWorkTitle(int workNumber, String title) {
+        enterLastWorkText(lastWorkTitle(workNumber), title);
+    }
+
+    public void enterLastWorkDescription(int workNumber, String description) {
+        enterLastWorkText(By.xpath(lastWorkCardXpath(workNumber)
+                + "//label[normalize-space()='Description']/following-sibling::textarea"), description);
+    }
+
+    private void enterLastWorkText(By locator, String value) {
+        WebElement field = selenium.waitUntilVisible(locator, PROFILE_TIMEOUT);
+        field.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
+        if (!value.isEmpty()) {
+            field.sendKeys(value);
+        }
+        field.sendKeys(Keys.TAB);
+    }
+
+    public String getLastWorkTitleValidationMessage(int workNumber) {
+        return selenium.waitUntilVisible(lastWorkTitle(workNumber), PROFILE_TIMEOUT).getDomProperty("validationMessage");
+    }
+
+    public boolean isLastWorkTitleMissingValidationDisplayed(int workNumber) {
+        WebElement title = selenium.waitUntilVisible(lastWorkTitle(workNumber), PROFILE_TIMEOUT);
+        return Boolean.TRUE.equals(((JavascriptExecutor) driver).executeScript(
+                "return arguments[0].validity.valueMissing && document.activeElement === arguments[0];", title));
+    }
+
+    public String submitAndWaitForLastWorkTitleResult(int workNumber) {
+        return submitAndWaitForFieldValidationResult(lastWorkTitle(workNumber), "work-title");
+    }
+
+    public void removeLastWork(int workNumber) {
+        int previousCount = getLastWorkCount();
+        By removeButton = By.xpath(lastWorkCardXpath(workNumber)
+                + "/div[contains(concat(' ',normalize-space(@class),' '),' cluster ')]/button[normalize-space()='Remove']");
+        selenium.scrollToElement(removeButton);
+        selenium.click(removeButton);
+        new WebDriverWait(driver, PROFILE_TIMEOUT).withMessage("Remove did not remove the selected last-work card")
+                .until(ignored -> getLastWorkCount() == previousCount - 1);
+    }
+
+    private By lastWorkImages(int workNumber) {
+        return By.xpath(lastWorkCardXpath(workNumber)
+                + "//img[contains(concat(' ',normalize-space(@class),' '),' work-image-preview ')]");
+    }
+
+    private By lastWorkImageInput(int workNumber) {
+        return By.xpath(lastWorkCardXpath(workNumber) + "//input[@type='file']");
+    }
+
+    private By lastWorkImageUploading(int workNumber) {
+        return By.xpath(lastWorkCardXpath(workNumber) + "//div[normalize-space()='Uploading image...']");
+    }
+
+    public String getLastWorkImageCounter(int workNumber) {
+        return selenium.waitUntilVisible(By.xpath(lastWorkCardXpath(workNumber)
+                + "//label[starts-with(normalize-space(),'Images (')]"), PROFILE_TIMEOUT).getText().trim();
+    }
+
+    public List<String> getLastWorkImageUrls(int workNumber) {
+        return driver.findElements(lastWorkImages(workNumber)).stream().map(image -> image.getDomAttribute("src")).toList();
+    }
+
+    public void clearLastWorkImages(int workNumber) {
+        By removeImage = By.xpath(lastWorkCardXpath(workNumber)
+                + "//button[contains(concat(' ',normalize-space(@class),' '),' work-image-remove ')]");
+        while (!getLastWorkImageUrls(workNumber).isEmpty()) {
+            int previousCount = getLastWorkImageUrls(workNumber).size();
+            selenium.scrollToElement(removeImage);
+            selenium.click(removeImage);
+            new WebDriverWait(driver, PROFILE_TIMEOUT).withMessage("Remove image did not remove the selected work preview")
+                    .until(ignored -> getLastWorkImageUrls(workNumber).size() == previousCount - 1);
+        }
+    }
+
+    public String uploadLastWorkImage(int workNumber, String filePath) {
+        Path imagePath = Path.of(filePath).toAbsolutePath().normalize();
+        if (!Files.isRegularFile(imagePath)) {
+            throw new IllegalArgumentException("Work image not found: " + imagePath);
+        }
+        int expectedCount = getLastWorkImageUrls(workNumber).size() + 1;
+        WebElement fileInput = selenium.waitUntilPresent(lastWorkImageInput(workNumber), PROFILE_TIMEOUT);
+        if (!fileInput.isEnabled()) {
+            throw new IllegalStateException("The work image input is disabled before uploading image " + expectedCount);
+        }
+        fileInput.sendKeys(imagePath.toString());
+        return new WebDriverWait(driver, UPLOAD_TIMEOUT).ignoring(StaleElementReferenceException.class)
+                .withMessage("Work " + workNumber + " image upload did not finish with a loaded preview and updated counter")
+                .until(ignored -> {
+                    String error = getProfileFormErrorIfPresent();
+                    if (!error.isBlank()) {
+                        throw new IllegalStateException("Work image upload failed for '" + imagePath.getFileName() + "': " + error);
+                    }
+                    if (selenium.isDisplayed(lastWorkImageUploading(workNumber))) {
+                        return null;
+                    }
+                    List<WebElement> images = driver.findElements(lastWorkImages(workNumber));
+                    if (images.size() != expectedCount
+                            || !getLastWorkImageCounter(workNumber).equals("Images (" + expectedCount + "/3)")) {
+                        return null;
+                    }
+                    WebElement uploaded = images.getLast();
+                    String source = uploaded.getDomAttribute("src");
+                    return isLoadedWorkImage(uploaded) && source != null && !source.isBlank() && !source.startsWith("blob:")
+                            ? source : null;
+                });
+    }
+
+    public boolean isLastWorkImageInputDisplayed(int workNumber) {
+        return selenium.isDisplayed(lastWorkImageInput(workNumber));
+    }
+
+    public boolean isLastWorkImageInputEnabled(int workNumber) {
+        return driver.findElements(lastWorkImageInput(workNumber)).stream()
+                .anyMatch(input -> input.isDisplayed() && input.isEnabled());
+    }
+
+    public String attemptFourthLastWorkImage(int workNumber, String filePath) {
+        List<WebElement> inputs = driver.findElements(lastWorkImageInput(workNumber));
+        if (inputs.isEmpty() || !inputs.getFirst().isDisplayed()) {
+            return "Fourth selection blocked: the work image input is hidden.";
+        }
+        if (!inputs.getFirst().isEnabled()) {
+            return "Fourth selection blocked: the work image input is disabled at Images (3/3).";
+        }
+        int previousCount = getLastWorkImageUrls(workNumber).size();
+        inputs.getFirst().sendKeys(Path.of(filePath).toAbsolutePath().normalize().toString());
+        try {
+            return new WebDriverWait(driver, UPLOAD_TIMEOUT).ignoring(StaleElementReferenceException.class)
+                    .until(ignored -> {
+                        if (selenium.isDisplayed(lastWorkImageUploading(workNumber))) {
+                            return null;
+                        }
+                        String error = getProfileFormErrorIfPresent();
+                        if (!error.isBlank()) {
+                            return error;
+                        }
+                        int imageCount = getLastWorkImageUrls(workNumber).size();
+                        return imageCount != previousCount
+                                ? "Fourth selection changed the work image count to " + imageCount + "." : null;
+                    });
+        } catch (TimeoutException noResult) {
+            return "No rejection message or changed image count appeared within " + UPLOAD_TIMEOUT.toSeconds() + " seconds.";
+        }
+    }
+
+    public boolean areLastWorkImagesLoaded(int workNumber) {
+        return new WebDriverWait(driver, PROFILE_TIMEOUT).ignoring(StaleElementReferenceException.class)
+                .withMessage("The work image previews did not finish loading").until(ignored -> {
+                    List<WebElement> images = driver.findElements(lastWorkImages(workNumber));
+                    return !images.isEmpty() && images.stream().allMatch(this::isLoadedWorkImage);
+                });
     }
 
     public String getFirstLastWorkHeading() {
