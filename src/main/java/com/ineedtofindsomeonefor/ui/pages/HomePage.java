@@ -1,4 +1,17 @@
 package com.ineedtofindsomeonefor.ui.pages;
 
-public class HomePage {
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class HomePage extends BasePage{
+
+    private By greetingText = By.xpath("//span[@class='user-identity']");
+
+    public HomePage(WebDriver driver) {
+        super(driver);
+    }
+
+    public String getGreetingText(){
+        return selenium.getText(greetingText);
+    }
 }

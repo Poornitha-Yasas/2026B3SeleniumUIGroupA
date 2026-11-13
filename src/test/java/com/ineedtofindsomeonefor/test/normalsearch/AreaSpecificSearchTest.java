@@ -1,4 +1,4 @@
 package com.ineedtofindsomeonefor.test.normalsearch;
 
-public class AreaSpecificSearchTest {
+public class AreaSpecificSearchTest extends NormalSearchBaseTest{
 }

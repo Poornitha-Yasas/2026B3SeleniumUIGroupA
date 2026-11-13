@@ -1,4 +1,30 @@
 package com.ineedtofindsomeonefor.test.authentication;
 
-public class SignInTest {
+import com.ineedtofindsomeonefor.ui.functions.NavigationFunctions;
+import com.ineedtofindsomeonefor.ui.functions.SignInFunctions;
+import com.ineedtofindsomeonefor.ui.models.TestData;
+import com.ineedtofindsomeonefor.ui.pages.HomePage;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Test;
+
+public class SignInTest extends AuthenticationBaseTest{
+
+    private SignInFunctions signInFunctions;
+    private NavigationFunctions navigationFunctions;
+
+    @BeforeClass
+    public void initializeFunctions(){
+        signInFunctions = new SignInFunctions(driver);
+        navigationFunctions = new NavigationFunctions(driver);
+    }
+
+    @Test(description="TC-001", dataProvider = "commonDataProvider")
+    public void verifySignInUsingCorrectAuthorization(TestData testData){
+        navigationFunctions.navigateToSignInPage();
+        HomePage homePage = signInFunctions.signInUsingCredentials(
+                testData.getLoginEmail(), testData.getLoginPassword());
+        softAssert.assertEquals(homePage.getGreetingText(), testData.getGreetingText(),
+                "Greeting text mismatch");
+
+    }
 }
