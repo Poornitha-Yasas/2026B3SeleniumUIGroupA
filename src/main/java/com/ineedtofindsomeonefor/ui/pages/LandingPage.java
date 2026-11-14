@@ -6,6 +6,7 @@ import org.openqa.selenium.WebDriver;
 public class LandingPage extends BasePage{
 
     private By signInMenuButton = By.linkText("Sign in");
+    private By findMenuButton = By.linkText("Find");
 
     public LandingPage(WebDriver driver) {
         super(driver);
@@ -13,6 +14,10 @@ public class LandingPage extends BasePage{
 
     public void clickOnSignInMenuButton(){
         selenium.click(signInMenuButton);
+    }
+
+    public void clickOnFindMenuButton(){
+        selenium.click(findMenuButton);
     }
 
 }
