@@ -1,78 +1,9 @@
 package com.ineedtofindsomeonefor.test;
 
-import com.ineedtofindsomeonefor.ui.core.BrowserFactory;
-import com.ineedtofindsomeonefor.ui.functions.SignInFunctions;
-import com.ineedtofindsomeonefor.ui.utils.ConfigReader;
-import com.ineedtofindsomeonefor.ui.utils.TestData;
-
-import org.openqa.selenium.WebDriver;
-import org.testng.annotations.AfterMethod;
-import org.testng.annotations.BeforeMethod;
-import org.openqa.selenium.By;
-
-public class BaseTest {
-
-    protected WebDriver driver;
-
-    @BeforeMethod
-    public void setUp() {
-
-        // Initialize browser
-        BrowserFactory.initializeDriver();
-
-        driver = BrowserFactory.getDriver();
-
-        if (driver == null) {
-            throw new RuntimeException(
-                    "WebDriver initialization failed!"
-            );
-        }
-
-        // Open sign-in page
-        String loginUrl = ConfigReader.getProperty("loginurl");
-
-        driver.get(loginUrl);
-
-        // Create sign-in functions object
-        SignInFunctions signInFunctions =
-                new SignInFunctions(driver);
-
-        // Perform login
-        signInFunctions.performLogin(
-                TestData.EMAIL,
-                TestData.PASSWORD
-        );
-
-        try {
-            Thread.sleep(3000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-
-        System.out.println("========== LOGIN DEBUG ==========");
-        System.out.println("Current URL: " + driver.getCurrentUrl());
-
-        System.out.println("Page content:");
-        System.out.println(
-                driver.findElement(By.tagName("body")).getText()
-        );
-
-        System.out.println("=================================");
-    }
-
-
-
-
-
-    @AfterMethod
-    public void tearDown() {
-
-        // Close browser
-        BrowserFactory.quitDriver();
-import com.ineedtofindsomeonefor.ui.models.TestData;
-import com.ineedtofindsomeonefor.ui.core.BrowserFactory;
-import com.ineedtofindsomeonefor.ui.utils.JsonHandler;
 import com.ineedtofindsomeonefor.test.listeners.TestResultLogger;
+import com.ineedtofindsomeonefor.ui.core.BrowserFactory;
+import com.ineedtofindsomeonefor.ui.models.TestData;
+import com.ineedtofindsomeonefor.ui.utils.JsonHandler;
 import org.openqa.selenium.WebDriver;
 import org.testng.Reporter;
 import org.testng.annotations.AfterClass;
@@ -90,28 +21,31 @@ import java.util.List;
 public class BaseTest {
 
     protected final String assertionFilePath;
-
     protected WebDriver driver;
     protected SoftAssert softAssert;
+
+    protected BaseTest() {
+        this(null);
+    }
 
     public BaseTest(String assertionFilePath) {
         this.assertionFilePath = assertionFilePath;
     }
 
     @BeforeClass(alwaysRun = true)
-    public void openBrowser(){
+    public void openBrowser() {
         driver = BrowserFactory.createDriver();
         driver.manage().window().maximize();
         driver.get("https://test.ineedtofindsomeonefor.com/");
     }
 
     @BeforeMethod(alwaysRun = true)
-    public void initializeSoftAssert(){
+    public void initializeSoftAssert() {
         softAssert = new SoftAssert();
     }
 
-    // The result listener finalizes these before reporting the test's outcome.
-    public void verifySoftAssertions(){
+    // The result listener finalizes these before reporting the test outcome.
+    public void verifySoftAssertions() {
         if (softAssert != null) {
             softAssert.assertAll();
         }
@@ -122,7 +56,7 @@ public class BaseTest {
     }
 
     @AfterClass(alwaysRun = true)
-    public void closeBrowser(){
+    public void closeBrowser() {
         try {
             BrowserFactory.quitDriver();
         } finally {
@@ -131,7 +65,7 @@ public class BaseTest {
     }
 
     @DataProvider
-    public Object[][] commonDataProvider(Method method){
+    public Object[][] commonDataProvider(Method method) {
         String testCaseId = method.getAnnotation(Test.class).description();
         List<TestData> testDataList = JsonHandler.getTestDataListById(assertionFilePath, testCaseId);
         Object[][] testDataArray = new Object[testDataList.size()][1];
