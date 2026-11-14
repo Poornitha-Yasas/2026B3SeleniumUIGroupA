@@ -6,6 +6,7 @@ import org.openqa.selenium.WebDriver;
 public class LandingPage extends BasePage{
 
     private By signInMenuButton = By.linkText("Sign in");
+    private final By createAccountButton = By.cssSelector("a[href='/register']");
 
     public LandingPage(WebDriver driver) {
         super(driver);
@@ -15,4 +16,7 @@ public class LandingPage extends BasePage{
         selenium.click(signInMenuButton);
     }
 
+    public void clickOnCreateAccountButton(){
+        selenium.click(createAccountButton);
+    }
 }

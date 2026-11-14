@@ -15,4 +15,9 @@ public class NavigationFunctions {
     public void navigateToSignInPage(){
         landingPage.clickOnSignInMenuButton();
     }
+
+    public void navigateToRegisterPage(){
+        landingPage.clickOnCreateAccountButton();
+    }
+
 }

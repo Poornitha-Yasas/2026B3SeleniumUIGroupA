@@ -1,5 +1,6 @@
 package com.ineedtofindsomeonefor.ui.selenium;
 
+import com.ineedtofindsomeonefor.ui.core.BrowserFactory;
 import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -167,6 +168,26 @@ public class SeleniumCardrige {
 
     public void selectByVisibleText(By locator, String visibleText) {
         select(locator).selectByVisibleText(visibleText);
+    }
+
+    public void selectByVisibleTextWhenAvailable(By locator, String visibleText) {
+        Select dropdown;
+        try {
+            dropdown = wait(DEFAULT_TIMEOUT).until(webDriver -> {
+                WebElement element = webDriver.findElement(locator);
+                Select select = new Select(element);
+                boolean optionAvailable = select.getOptions().stream()
+                        .anyMatch(option -> option.getText().trim().equals(visibleText.trim()));
+                return element.isEnabled() && optionAvailable ? select : null;
+            });
+        } catch (TimeoutException exception) {
+            throw new IllegalStateException(
+                    "Dropdown option '" + visibleText + "' did not become available for " + locator,
+                    exception
+            );
+        }
+
+        dropdown.selectByVisibleText(visibleText);
     }
 
     public void selectByValue(By locator, String value) {
