@@ -5,8 +5,7 @@ import java.io.InputStream;
 import java.util.Properties;
 
 public final class ConfigReader {
-
-    private static final String CONFIG_FILE = "config.properties";
+    private static final String CONFIG_FILE = "TestData/Authentication/config.properties";
     private static final Properties PROPERTIES = loadProperties();
 
     private ConfigReader() {
@@ -14,12 +13,10 @@ public final class ConfigReader {
 
     public static String getProperty(String key) {
         String value = PROPERTIES.getProperty(key);
-
-        if (value == null) {
+        if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("Config property not found: " + key);
         }
-
-        return value;
+        return value.trim();
     }
 
     public static String getProperty(String key, String defaultValue) {
@@ -28,11 +25,9 @@ public final class ConfigReader {
 
     public static int getIntProperty(String key, int defaultValue) {
         String value = PROPERTIES.getProperty(key);
-
         if (value == null || value.isBlank()) {
             return defaultValue;
         }
-
         try {
             return Integer.parseInt(value.trim());
         } catch (NumberFormatException exception) {
@@ -42,24 +37,16 @@ public final class ConfigReader {
 
     public static boolean getBooleanProperty(String key, boolean defaultValue) {
         String value = PROPERTIES.getProperty(key);
-
-        if (value == null || value.isBlank()) {
-            return defaultValue;
-        }
-
-        return Boolean.parseBoolean(value.trim());
+        return value == null || value.isBlank() ? defaultValue : Boolean.parseBoolean(value.trim());
     }
 
     private static Properties loadProperties() {
         Properties properties = new Properties();
-        ClassLoader classLoader = ConfigReader.class.getClassLoader();
-
-        try (InputStream inputStream = classLoader.getResourceAsStream(CONFIG_FILE)) {
-            if (inputStream == null) {
+        try (InputStream input = ConfigReader.class.getClassLoader().getResourceAsStream(CONFIG_FILE)) {
+            if (input == null) {
                 throw new IllegalStateException("Config file not found in resources: " + CONFIG_FILE);
             }
-
-            properties.load(inputStream);
+            properties.load(input);
             return properties;
         } catch (IOException exception) {
             throw new IllegalStateException("Unable to read config file: " + CONFIG_FILE, exception);

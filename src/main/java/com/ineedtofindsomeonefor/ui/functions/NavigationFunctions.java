@@ -16,8 +16,13 @@ public class NavigationFunctions {
         landingPage.clickOnSignInMenuButton();
     }
 
+
     public void navigateToRegisterPage(){
         landingPage.clickOnCreateAccountButton();
+    }
+
+    public void navigateToSearchPage(){
+        landingPage.clickOnFindMenuButton();
     }
 
 }

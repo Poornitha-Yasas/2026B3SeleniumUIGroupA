@@ -2,46 +2,47 @@ package com.ineedtofindsomeonefor.ui.core;
 
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 
-public class BrowserFactory {
+import java.util.List;
+import java.util.Map;
 
+public final class BrowserFactory {
     private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<>();
 
-    private BrowserFactory(){}
+    private BrowserFactory() { }
 
-    public static WebDriver createDriver(){
+    public static WebDriver createDriver() {
         if (DRIVER.get() != null) {
             throw new IllegalStateException("Driver is already initialized for this thread");
         }
-        WebDriver driver = new ChromeDriver();
-        setDriver(driver);
+        ChromeOptions options = new ChromeOptions();
+        options.setExperimentalOption("excludeSwitches", List.of("disable-background-networking", "test-type"));
+        options.setExperimentalOption("prefs", Map.of("profile.default_content_setting_values.geolocation", 1));
+        WebDriver driver = new ChromeDriver(options);
+        DRIVER.set(driver);
         return driver;
     }
 
-    public static void setDriver(WebDriver driver){
-        if(driver == null){
-            throw new RuntimeException("Driver cannot be null...");
-        }
+    public static void initializeDriver() { createDriver(); }
+
+    public static void setDriver(WebDriver driver) {
+        if (driver == null) throw new IllegalArgumentException("Driver cannot be null");
         DRIVER.set(driver);
     }
 
-    public static WebDriver getDriver(){
+    public static WebDriver getDriver() {
         WebDriver driver = DRIVER.get();
-        if(driver == null){
-            throw new RuntimeException("Driver is not initialized...");
-        }
+        if (driver == null) throw new IllegalStateException("Driver is not initialized");
         return driver;
     }
 
-    public static void quitDriver(){
+    public static void quitDriver() {
         WebDriver driver = DRIVER.get();
-        try{
-            if(driver != null){
-                driver.quit();
-            }
-        }finally {
+        try {
+            if (driver != null) driver.quit();
+        } finally {
             DRIVER.remove();
         }
     }
-
 }

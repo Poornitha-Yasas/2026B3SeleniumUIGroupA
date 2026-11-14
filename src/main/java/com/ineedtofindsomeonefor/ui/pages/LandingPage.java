@@ -7,6 +7,7 @@ public class LandingPage extends BasePage{
 
     private By signInMenuButton = By.linkText("Sign in");
     private final By createAccountButton = By.cssSelector("a[href='/register']");
+    private By findMenuButton = By.linkText("Find");
 
     public LandingPage(WebDriver driver) {
         super(driver);
@@ -18,5 +19,9 @@ public class LandingPage extends BasePage{
 
     public void clickOnCreateAccountButton(){
         selenium.click(createAccountButton);
+    }
+
+    public void clickOnFindMenuButton(){
+        selenium.click(findMenuButton);
     }
 }
