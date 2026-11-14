@@ -5,6 +5,7 @@ import com.ineedtofindsomeonefor.ui.functions.NavigationFunctions;
 import com.ineedtofindsomeonefor.ui.functions.SearchFunctions;
 import com.ineedtofindsomeonefor.ui.models.TestData;
 import com.ineedtofindsomeonefor.ui.pages.SearchPage;
+import org.openqa.selenium.TimeoutException;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -33,5 +34,54 @@ public class ProfessionSpecificSearchTest extends NormalSearchBaseTest{
                 "The main category filter should contain the requested category");
         softAssert.assertEquals(searchPage.getSubCategoryFilter(), testData.getSubCategory(),
                 "The sub-category filter should contain the requested profession");
+    }
+
+    @Test(description = "TC-PROF-002", dataProvider = "commonDataProvider")
+    public void verifyProfessionFilterIsAppliedToSearchUrl(TestData testData) {
+        navigationFunctions.navigateToSearchPage();
+        searchFunctions.searchByProfession(testData.getMainCategory(), testData.getSubCategory());
+
+        softAssert.assertTrue(driver.getCurrentUrl().matches(".*[?&]category_id=[^&]+.*"),
+                "The search URL should contain a category_id for the selected profession");
+    }
+
+    @Test(description = "TC-PROF-003", dataProvider = "commonDataProvider")
+    public void verifyMainCategorySelectionDoesNotApplyProfessionFilter(TestData testData) {
+        navigationFunctions.navigateToSearchPage();
+        SearchPage searchPage = new SearchPage(driver);
+        searchPage.selectMainCategory(testData.getMainCategory());
+
+        softAssert.assertEquals(searchPage.getMainCategoryFilter(), testData.getMainCategory(),
+                "The main category filter should contain the requested category");
+        softAssert.assertFalse(driver.getCurrentUrl().matches(".*[?&]category_id=[^&]+.*"),
+                "The search URL should not contain a profession until a sub-category is selected");
+    }
+
+    @Test(description = "TC-PROF-004", dataProvider = "commonDataProvider")
+    public void verifySelectedProfessionIdIsAppliedToSearchUrl(TestData testData) {
+        navigationFunctions.navigateToSearchPage();
+        SearchPage searchPage = searchFunctions.searchByProfession(
+                testData.getMainCategory(), testData.getSubCategory());
+        String selectedProfessionId = searchPage.getSubCategoryFilterValue();
+
+        softAssert.assertTrue(driver.getCurrentUrl().contains("category_id=" + selectedProfessionId),
+                "The search URL should use the selected profession's category id");
+    }
+
+    @Test(description = "TC-PROF-005", dataProvider = "commonDataProvider",
+            expectedExceptions = TimeoutException.class)
+    public void verifyUnknownProfessionCannotBeSelected(TestData testData) {
+        navigationFunctions.navigateToSearchPage();
+        SearchPage searchPage = new SearchPage(driver);
+        searchPage.selectMainCategory(testData.getMainCategory());
+        searchPage.selectSubCategory(testData.getSubCategory());
+    }
+
+    @Test(description = "TC-PROF-006", dataProvider = "commonDataProvider",
+            expectedExceptions = TimeoutException.class)
+    public void verifyUnknownMainCategoryCannotBeSelected(TestData testData) {
+        navigationFunctions.navigateToSearchPage();
+        SearchPage searchPage = new SearchPage(driver);
+        searchPage.selectMainCategory(testData.getMainCategory());
     }
 }
