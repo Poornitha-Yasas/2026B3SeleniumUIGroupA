@@ -2,6 +2,7 @@ package com.ineedtofindsomeonefor.ui.pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+<<<<<<< HEAD
 import org.openqa.selenium.support.ui.Select;
 
 /** Page object for the search filters shared by the area and profession tests. */
@@ -9,6 +10,14 @@ public class SearchPage extends BasePage {
     private final By locationFilter = By.xpath("//input[@name='location' or @id='location' or contains(@placeholder,'ocation')]");
     private final By mainCategoryFilter = By.xpath("//select[@name='category' or @name='mainCategory' or @id='category']");
     private final By subCategoryFilter = By.xpath("//select[@name='subCategory' or @name='subcategory' or @id='subCategory']");
+=======
+
+public class SearchPage extends BasePage {
+
+    private final By locationFilter = By.cssSelector("input[placeholder='Colombo, Kandy...']");
+    private final By mainCategoryFilter = By.xpath("//label[text()='Main category']/following-sibling::select");
+    private final By subCategoryFilter = By.xpath("//label[text()='Sub-category']/following-sibling::select");
+>>>>>>> 65bf18d942fc1db8c8a21d2e0e560720cb05c9ed
 
     public SearchPage(WebDriver driver) {
         super(driver);
@@ -16,7 +25,12 @@ public class SearchPage extends BasePage {
 
     public void setLocationFilter(String location) {
         selenium.type(locationFilter, location);
+<<<<<<< HEAD
         submitFilterIfPresent();
+=======
+        selenium.waitUntilUrlContains("location=");
+        selenium.waitUntilUrlContains(location);
+>>>>>>> 65bf18d942fc1db8c8a21d2e0e560720cb05c9ed
     }
 
     public String getLocationFilter() {
@@ -25,6 +39,7 @@ public class SearchPage extends BasePage {
 
     public void clearLocationFilter() {
         selenium.clear(locationFilter);
+<<<<<<< HEAD
         submitFilterIfPresent();
     }
 
@@ -56,3 +71,32 @@ public class SearchPage extends BasePage {
         }
     }
 }
+=======
+    }
+
+    public void selectMainCategory(String mainCategory) {
+        selenium.waitUntilUrlContains("preferred_currency=");
+        selenium.waitUntilPresent(By.xpath("//label[text()='Main category']/following-sibling::select/option[text()='" + mainCategory + "']"));
+        selenium.selectByVisibleText(mainCategoryFilter, mainCategory);
+    }
+
+    public String getMainCategoryFilter() {
+        return selenium.getSelectedText(mainCategoryFilter);
+    }
+
+    public void selectSubCategory(String subCategory) {
+        selenium.waitUntilPresent(By.xpath("//label[text()='Sub-category']/following-sibling::select/option[text()='" + subCategory + "']"));
+        selenium.selectByVisibleText(subCategoryFilter, subCategory);
+        selenium.waitUntilUrlContains("category_id=");
+    }
+
+    public String getSubCategoryFilter() {
+        return selenium.getSelectedText(subCategoryFilter);
+    }
+
+    public String getSubCategoryFilterValue() {
+        return selenium.getAttribute(subCategoryFilter, "value");
+    }
+}
+//Test comment
+>>>>>>> 65bf18d942fc1db8c8a21d2e0e560720cb05c9ed
