@@ -13,6 +13,9 @@ public class TestData {
     private String loginEmail;
     private String loginPassword;
     private String greetingText;
+    private String location;
+    private String mainCategory;
+    private String subCategory;
 
     private String role;
     private String displayName;
