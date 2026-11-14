@@ -6,6 +6,7 @@ import org.openqa.selenium.WebDriver;
 public class HomePage extends BasePage{
 
     private By greetingText = By.xpath("//span[@class='user-identity']");
+    private final By browseProfessionalsButton = By.xpath("//a[@href='/search?q=Plumbing']");
 
     public HomePage(WebDriver driver) {
         super(driver);
@@ -13,5 +14,10 @@ public class HomePage extends BasePage{
 
     public String getGreetingText(){
         return selenium.getText(greetingText);
+    }
+
+    public FilterPanelPage clickBrowseProfessionals(){
+        selenium.click(browseProfessionalsButton);
+        return new FilterPanelPage(driver);
     }
 }
