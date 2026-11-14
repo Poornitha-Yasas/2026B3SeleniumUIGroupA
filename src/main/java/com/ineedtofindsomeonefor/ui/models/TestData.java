@@ -72,7 +72,6 @@ public class TestData {
 
     private String registerEmail;
     private String registerPassword;
-    private String displayName;
     private String registeringAs;
     private String bornCity;
     private String bornCountry;
