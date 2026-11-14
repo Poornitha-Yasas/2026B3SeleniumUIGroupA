@@ -84,4 +84,16 @@ public class ProfessionSpecificSearchTest extends NormalSearchBaseTest{
         SearchPage searchPage = new SearchPage(driver);
         searchPage.selectMainCategory(testData.getMainCategory());
     }
+
+    @Test(description = "TC-PROF-007", dataProvider = "commonDataProvider")
+    public void verifySelectingProfessionAgainDoesNotDuplicateUrlParameter(TestData testData) {
+        navigationFunctions.navigateToSearchPage();
+        SearchPage searchPage = searchFunctions.searchByProfession(
+                testData.getMainCategory(), testData.getSubCategory());
+        searchPage.selectSubCategory(testData.getSubCategory());
+
+        long categoryIdParameterCount = driver.getCurrentUrl().split("category_id=", -1).length - 1;
+        softAssert.assertEquals(categoryIdParameterCount, 1L,
+                "The search URL should contain category_id only once");
+    }
 }
