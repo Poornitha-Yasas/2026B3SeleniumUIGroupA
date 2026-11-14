@@ -85,7 +85,7 @@ public class ProfessionSpecificSearchTest extends NormalSearchBaseTest{
         searchPage.selectMainCategory(testData.getMainCategory());
     }
 
-    @Test(description = "TC-PROF-007", dataProvider = "commonDataProvider")
+    @Test(description = "TC-PROF-008", dataProvider = "commonDataProvider")
     public void verifySelectingProfessionAgainDoesNotDuplicateUrlParameter(TestData testData) {
         navigationFunctions.navigateToSearchPage();
         SearchPage searchPage = searchFunctions.searchByProfession(
