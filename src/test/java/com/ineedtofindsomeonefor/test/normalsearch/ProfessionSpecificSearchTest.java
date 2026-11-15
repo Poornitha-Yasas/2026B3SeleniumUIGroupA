@@ -96,4 +96,16 @@ public class ProfessionSpecificSearchTest extends NormalSearchBaseTest{
         softAssert.assertEquals(categoryIdParameterCount, 1L,
                 "The search URL should contain category_id only once");
     }
+
+    @Test(description = "TC-PROF-008", dataProvider = "commonDataProvider", priority = 1)
+    public void verifyMathTutorSearchDisplaysResults(TestData testData) {
+        navigationFunctions.navigateToSearchPage();
+        SearchPage searchPage = searchFunctions.searchByProfession(
+                testData.getMainCategory(), testData.getSubCategory());
+
+        softAssert.assertEquals(searchPage.getSubCategoryFilter(), testData.getSubCategory(),
+                "The Mathematics profession should be selected");
+        softAssert.assertTrue(searchPage.getSearchResultCount() > 0,
+                "At least one Math tutor search result should be displayed");
+    }
 }

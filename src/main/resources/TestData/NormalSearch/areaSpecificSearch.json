@@ -1,0 +1,58 @@
+[
+  {
+    "test_id": "TC-AREA-001",
+    "data": [
+      {
+        "location": "Colombo"
+      }
+    ]
+  },
+  {
+    "test_id": "TC-AREA-002",
+    "data": [
+      {
+        "location": "Colombo"
+      }
+    ]
+  },
+  {
+    "test_id": "TC-AREA-003",
+    "data": [
+      {
+        "location": "Kandy"
+      }
+    ]
+  },
+  {
+    "test_id": "TC-AREA-004",
+    "data": [
+      {
+        "location": "Colombo"
+      }
+    ]
+  },
+  {
+    "test_id": "TC-AREA-005",
+    "data": [
+      {
+        "location": "Kandy"
+      }
+    ]
+  },
+  {
+    "test_id": "TC-AREA-006",
+    "data": [
+      {
+        "location": "Colombo"
+      }
+    ]
+  },
+  {
+    "test_id": "TC-AREA-007",
+    "data": [
+      {
+        "location": "Batganvila"
+      }
+    ]
+  }
+]
