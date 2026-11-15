@@ -1,0 +1,51 @@
+[
+  {
+    "tcId": "REG-001",
+    "data": [
+      {
+        "registerPassword": "Test@123",
+        "displayName": "Pi",
+        "registeringAs": "Seeker",
+        "bornCity": "Kurunegala",
+        "bornCountry": "Sri Lanka",
+        "detailsBio": "hiii",
+        "createAccountButton": "Create account",
+        "selectTermsCheckbox": true,
+        "clickAgreeButton": true,
+        "verificationEmail": "sanathkaushalya@gmail.com",
+        "verificationCode": "123456",
+        "verificationButton": "Verify and continue"
+      }
+    ]
+  },
+  {
+    "tcId": "REG-002",
+    "data": [
+      {
+        "bothRegisterPassword": "Test@123",
+        "bothDisplayName": "Pi",
+        "bothRole": "Both",
+        "bothSpecialCategory": "Design",
+        "bothSubCategory": "Logo & Branding",
+        "bothExperiencedYears": "2",
+        "bothHourlyRate": "500",
+        "bothPrimaryWorkArea": "Colombo",
+        "bothPreferredArea": "Nugegoda",
+        "bothRateCurrency": "LKR",
+        "bothServiceRadius": "10",
+        "bothServiceLocationPin": true,
+        "bothUseMyLocation": true,
+        "bothClearPin": true,
+        "bothCity": "Kurunegala",
+        "bothCountry": "Sri Lanka",
+        "bothBio":"Hi All",
+        "bothCreateAccountButton": "Create account",
+        "selectTermsCheckbox": true,
+        "clickAgreeButton": true,
+        "verificationEmail": "sanathkaushalya@gmail.com",
+        "verificationCode": "123456",
+        "verificationButton": "Verify and continue"
+      }
+    ]
+  }
+]

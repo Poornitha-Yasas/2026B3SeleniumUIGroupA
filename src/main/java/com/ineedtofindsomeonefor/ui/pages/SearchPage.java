@@ -3,11 +3,17 @@ package com.ineedtofindsomeonefor.ui.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
+/** Page object for the location and profession filters on the search page. */
 public class SearchPage extends BasePage {
 
-    private final By locationFilter = By.cssSelector("input[placeholder='Colombo, Kandy...']");
-    private final By mainCategoryFilter = By.xpath("//label[text()='Main category']/following-sibling::select");
-    private final By subCategoryFilter = By.xpath("//label[text()='Sub-category']/following-sibling::select");
+    private final By locationFilter = By.xpath(
+            "//input[@name='location' or @id='location' or @placeholder='Colombo, Kandy...']");
+    private final By mainCategoryFilter = By.xpath(
+            "//label[normalize-space()='Main category']/following-sibling::select"
+                    + " | //select[@name='category' or @name='mainCategory' or @id='category']");
+    private final By subCategoryFilter = By.xpath(
+            "//label[normalize-space()='Sub-category']/following-sibling::select"
+                    + " | //select[@name='subCategory' or @name='subcategory' or @id='subCategory']");
     private final By noResultsMessage =
             By.xpath("//*[normalize-space(text())='No results. Try widening your filters.']");
     private final By searchResults = By.cssSelector("main article");
@@ -38,8 +44,7 @@ public class SearchPage extends BasePage {
     }
 
     public void selectMainCategory(String mainCategory) {
-        selenium.waitUntilUrlContains("preferred_currency=");
-        selenium.waitUntilPresent(By.xpath("//label[text()='Main category']/following-sibling::select/option[text()='" + mainCategory + "']"));
+        waitForOption(mainCategoryFilter, mainCategory);
         selenium.selectByVisibleText(mainCategoryFilter, mainCategory);
     }
 
@@ -48,7 +53,7 @@ public class SearchPage extends BasePage {
     }
 
     public void selectSubCategory(String subCategory) {
-        selenium.waitUntilPresent(By.xpath("//label[text()='Sub-category']/following-sibling::select/option[text()='" + subCategory + "']"));
+        waitForOption(subCategoryFilter, subCategory);
         selenium.selectByVisibleText(subCategoryFilter, subCategory);
         selenium.waitUntilUrlContains("category_id=");
     }
@@ -60,6 +65,17 @@ public class SearchPage extends BasePage {
     public String getSubCategoryFilterValue() {
         return selenium.getAttribute(subCategoryFilter, "value");
     }
+
+    private void waitForOption(By select, String text) {
+        By option = By.xpath("(" + select.toString().substring(select.toString().indexOf(':') + 1)
+                + ")/option[normalize-space()=" + quoteXPath(text) + "]");
+        selenium.waitUntilPresent(option);
+    }
+
+    private String quoteXPath(String value) {
+        if (!value.contains("'")) {
+            return "'" + value + "'";
+        }
+        return "concat('" + value.replace("'", "',\"'\",'") + "')";
+    }
 }
-//Test comment
-//Test comment
