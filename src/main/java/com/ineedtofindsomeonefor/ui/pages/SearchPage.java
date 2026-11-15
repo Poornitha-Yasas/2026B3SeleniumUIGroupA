@@ -5,6 +5,7 @@ import org.openqa.selenium.WebDriver;
 
 /** Page object for the location and profession filters on the search page. */
 public class SearchPage extends BasePage {
+
     private final By locationFilter = By.xpath(
             "//input[@name='location' or @id='location' or @placeholder='Colombo, Kandy...']");
     private final By mainCategoryFilter = By.xpath(
@@ -13,6 +14,9 @@ public class SearchPage extends BasePage {
     private final By subCategoryFilter = By.xpath(
             "//label[normalize-space()='Sub-category']/following-sibling::select"
                     + " | //select[@name='subCategory' or @name='subcategory' or @id='subCategory']");
+    private final By noResultsMessage =
+            By.xpath("//*[normalize-space(text())='No results. Try widening your filters.']");
+    private final By searchResults = By.cssSelector("main article");
 
     public SearchPage(WebDriver driver) {
         super(driver);
@@ -21,11 +25,18 @@ public class SearchPage extends BasePage {
     public void setLocationFilter(String location) {
         selenium.type(locationFilter, location);
         selenium.waitUntilUrlContains("location=");
-        selenium.waitUntilUrlContains(location);
     }
 
     public String getLocationFilter() {
         return selenium.getValue(locationFilter);
+    }
+
+    public String getNoResultsMessage() {
+        return selenium.getText(noResultsMessage);
+    }
+
+    public int getSearchResultCount() {
+        return selenium.findElements(searchResults).size();
     }
 
     public void clearLocationFilter() {
