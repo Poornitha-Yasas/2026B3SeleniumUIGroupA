@@ -24,11 +24,12 @@ public class MyConsolePage extends BasePage {
     private final By incomingRequestMessage = By.xpath("//h2[text()='Incoming Requests']/following::table[1]//tr[1]/td[4]");
     private final By incomingRequestStatus = By.xpath("//h2[text()='Incoming Requests']/following::table[1]//tr[1]/td[5]//span[@class='chip']");
     private final By chatButton = By.xpath("//h2[text()='Incoming Requests']/following::table[1]//tr[1]/td[5]//a[@class='btn ghost' and text='Chat']");
+    private final By incomingRequestsEmptyMessage = By.xpath("//h2[text()='Incoming Requests']/following::div[text()='No incoming requests yet.']");
 
     private final By sentRequestsHeading = By.xpath("//h2[text()='Sent Requests']");
     private final By sentRequestsTable = By.xpath("//h2[text()='Sent Requests']/following::table[1]");
     private final By sentRequestsRows = By.xpath("//h2[text()='Sent Requests']/following::table[1]/tbody/tr");
-    private final By sentRequestsCount = By.xpath("//h2[text()='Sent Requests']/following::*[contains(@class,'badge')][1]");
+    private final By sentRequestsCount = By.xpath("//h2[text()='Sent Requests']/following::*[contains(@class,'chip')][1]");
     private final By sentRequestsEmptyMessage = By.xpath("//h2[text()='Sent Requests']/following::div[text()='No sent requests yet.']");
     private final By sentRequestSeeker = By.xpath("//h2[text()='Sent Requests']/following::table[1]//tr[1]/td[2]");
     private final By sentRequestPurpose = By.xpath("//h2[text()='Sent Requests']/following::table[1]//tr[1]/td[3]");
@@ -55,10 +56,23 @@ public class MyConsolePage extends BasePage {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(incomingRequestsTable)).isDisplayed();
     }
 
+    public boolean isIncomingRequestsEmptyMessageDisplayed() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(incomingRequestsEmptyMessage)).isDisplayed();
+    }
+
+    public boolean isSentRequestsEmptyMessageDisplayed() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(sentRequestsEmptyMessage)).isDisplayed();
+    }
 
     public List<WebElement> getIncomingRequestsRows() {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(incomingRequestsTable));
-        return wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(incomingRequestsRows));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(incomingRequestsHeading));
+        if (!driver.findElements(incomingRequestsTable).isEmpty()) {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(incomingRequestsTable));
+            return driver.findElements(incomingRequestsRows);
+        }
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(incomingRequestsEmptyMessage));
+        return List.of();
     }
 
 
@@ -114,13 +128,14 @@ public class MyConsolePage extends BasePage {
 
     public List<WebElement> getSentRequestsRows() {
         wait.until(ExpectedConditions.visibilityOfElementLocated(sentRequestsHeading));
-        if (!driver.findElements(sentRequestsTable).isEmpty()) {
-            wait.until(ExpectedConditions.visibilityOfElementLocated(sentRequestsTable));
-            return driver.findElements(sentRequestsRows);
-        }
-
-        wait.until(ExpectedConditions.visibilityOfElementLocated(sentRequestsEmptyMessage));
-        return List.of();
+        wait.until(driver ->
+                driver.findElements(sentRequestsRows).stream().anyMatch(WebElement::isDisplayed)
+                        || driver.findElements(sentRequestsEmptyMessage).stream().anyMatch(WebElement::isDisplayed)
+        );
+        List<WebElement> rows = driver.findElements(sentRequestsRows).stream()
+                .filter(WebElement::isDisplayed)
+                .toList();
+        return rows.isEmpty() ? List.of() : rows;
     }
 
     public int getSentRequestsRowsCount() {

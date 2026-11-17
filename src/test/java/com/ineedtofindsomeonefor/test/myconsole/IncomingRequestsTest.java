@@ -26,4 +26,17 @@ public class IncomingRequestsTest extends MyConsoleBaseTest{
         softAssert.assertAll();
     }
 
+    @Test(priority = 3)
+    public void verifyEmptyMessageDisplayedWhenThereAreNoIncomingRequests() {
+        if (myConsoleFunctions.getIncomingRequestsRowsCount() > 0) {
+            return;
+        }
+
+        softAssert.assertTrue(
+                myConsoleFunctions.isIncomingRequestsEmptyMessageDisplayed(),
+                "Empty message should be displayed when there are no incoming requests"
+        );
+        softAssert.assertAll();
+    }
+
 }

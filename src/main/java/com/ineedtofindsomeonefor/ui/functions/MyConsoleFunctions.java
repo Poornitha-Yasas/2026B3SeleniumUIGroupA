@@ -33,6 +33,10 @@ public class MyConsoleFunctions {
         return myConsolePage.getIncomingRequestsRowsCount();
     }
 
+    public boolean isIncomingRequestsEmptyMessageDisplayed() {
+        return myConsolePage.isIncomingRequestsEmptyMessageDisplayed();
+    }
+
     public boolean isIncomingRequestCountMatching() {
         return getIncomingRequestsCount()
                 == getIncomingRequestsRowsCount();
@@ -44,6 +48,10 @@ public class MyConsoleFunctions {
 
     public int getSentRequestsRowsCount() {
         return myConsolePage.getSentRequestsRowsCount();
+    }
+
+    public boolean isSentRequestsEmptyMessageDisplayed() {
+        return myConsolePage.isSentRequestsEmptyMessageDisplayed();
     }
 
     public boolean isSentRequestsDisplayed() {

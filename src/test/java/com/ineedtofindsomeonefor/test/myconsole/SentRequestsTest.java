@@ -16,7 +16,7 @@ public class SentRequestsTest extends MyConsoleBaseTest {
         softAssert.assertAll();
     }
 
-    @Test
+    @Test(priority = 2)
     public void verifySentRequestsCountMatchesTableRows() {
         int displayedCount = myConsoleFunctions.getSentRequestsCount();
         int tableRowCount = myConsoleFunctions.getSentRequestsRowsCount();
@@ -25,6 +25,19 @@ public class SentRequestsTest extends MyConsoleBaseTest {
                 displayedCount,
                 tableRowCount,
                 "Sent Requests count should match the number of table rows"
+        );
+        softAssert.assertAll();
+    }
+
+    @Test(priority = 3)
+    public void verifyEmptyMessageDisplayedWhenThereAreNoSentRequests() {
+        if (myConsoleFunctions.getSentRequestsRowsCount() > 0) {
+            return;
+        }
+
+        softAssert.assertTrue(
+                myConsoleFunctions.isSentRequestsEmptyMessageDisplayed(),
+                "Empty message should be displayed when there are no sent requests"
         );
         softAssert.assertAll();
     }
