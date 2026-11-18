@@ -92,7 +92,9 @@ public class ProfessionSpecificSearchTest extends NormalSearchBaseTest{
                 testData.getMainCategory(), testData.getSubCategory());
         searchPage.selectSubCategory(testData.getSubCategory());
 
-        long categoryIdParameterCount = driver.getCurrentUrl().split("category_id=", -1).length - 1;
+        long categoryIdParameterCount = java.util.Arrays.stream(driver.getCurrentUrl().split("[?&]"))
+                .filter(parameter -> parameter.startsWith("category_id="))
+                .count();
         softAssert.assertEquals(categoryIdParameterCount, 1L,
                 "The search URL should contain category_id only once");
     }
