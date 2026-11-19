@@ -82,14 +82,32 @@ public class MyConsoleFunctions {
         myConsolePage.clickChatButton(rowIndex);
     }
 
+    public void clickApproveButton(int rowIndex) {
+        myConsolePage.clickApproveButton(rowIndex);
+    }
+
+    public int getApprovableIncomingRequestRowIndex() {
+        return myConsolePage.getApprovableIncomingRequestRowIndex();
+    }
+
+    public int getRejectableIncomingRequestRowIndex() {
+        return myConsolePage.getRejectableIncomingRequestRowIndex();
+    }
+
+    public void clickRejectButton(int rowIndex) {
+        myConsolePage.clickRejectButton(rowIndex);
+    }
+
+    public boolean isApprovedLabelDisplayed(int rowIndex) {
+        return myConsolePage.isApprovedLabelDisplayed(rowIndex);
+    }
+
     public boolean isRequestApproved(int rowIndex) {
-        return getIncomingRequestStatus(rowIndex)
-                .equalsIgnoreCase("approved");
+        return myConsolePage.isApprovedLabelDisplayed(rowIndex);
     }
 
     public boolean isRequestRejected(int rowIndex) {
-        return getIncomingRequestStatus(rowIndex)
-                .equalsIgnoreCase("rejected");
+        return myConsolePage.isRejectedLabelDisplayed(rowIndex);
     }
 
     private int extractCount(String countText) {

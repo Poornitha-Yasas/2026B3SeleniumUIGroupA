@@ -1,6 +1,7 @@
 package com.ineedtofindsomeonefor.test.myconsole;
 
 import org.testng.annotations.Test;
+import org.testng.Assert;
 
 public class IncomingRequestsTest extends MyConsoleBaseTest{
     public IncomingRequestsTest() {
@@ -35,6 +36,38 @@ public class IncomingRequestsTest extends MyConsoleBaseTest{
         softAssert.assertTrue(
                 myConsoleFunctions.isIncomingRequestsEmptyMessageDisplayed(),
                 "Empty message should be displayed when there are no incoming requests"
+        );
+        softAssert.assertAll();
+    }
+
+    @Test(priority = 4)
+    public void verifyIncomingRequestCanBeApproved() {
+        int rowIndex = myConsoleFunctions.getApprovableIncomingRequestRowIndex();
+        Assert.assertTrue(rowIndex >= 0, "At least one approvable incoming request is required");
+
+        myConsoleFunctions.clickApproveButton(rowIndex);
+
+        softAssert.assertTrue(
+                myConsoleFunctions.isRequestApproved(rowIndex),
+                "The approved label should be displayed in the row whose request was approved"
+        );
+        softAssert.assertTrue(
+                myConsoleFunctions.isChatButtonDisplayed(rowIndex),
+                "Chat button should be displayed in the approved incoming request row"
+        );
+        softAssert.assertAll();
+    }
+
+    @Test(priority = 5)
+    public void verifyIncomingRequestCanBeRejected() {
+        int rowIndex = myConsoleFunctions.getRejectableIncomingRequestRowIndex();
+        Assert.assertTrue(rowIndex >= 0, "At least one rejectable incoming request is required");
+
+        myConsoleFunctions.clickRejectButton(rowIndex);
+
+        softAssert.assertTrue(
+                myConsoleFunctions.isRequestRejected(rowIndex),
+                "The rejected label should be displayed in the row whose request was rejected"
         );
         softAssert.assertAll();
     }

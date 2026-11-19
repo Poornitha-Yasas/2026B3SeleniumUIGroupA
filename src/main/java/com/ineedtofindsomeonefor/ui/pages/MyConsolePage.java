@@ -19,12 +19,18 @@ public class MyConsolePage extends BasePage {
     private final By incomingRequestsCount = By.xpath("//h2[text()='Incoming Requests']/following-sibling::span[@class='chip']");
     private final By incomingRequestsHeaders = By.xpath("//h2[text='Incoming Requests']/ancestor::div[@class='card'][1]//thead/tr/th");
     private final By incomingRequestDate = By.xpath("//h2[text()='Incoming Requests']/following::table[1]//tr[1]/td[1]");
-    private final By incomingRequestSeeker = By.xpath("//h2[text()='Incoming Requests']/following::table[1]//tr[1]/td[2]");
-    private final By incomingRequestPurpose = By.xpath("//h2[text()='Incoming Requests']/following::table[1]//tr[1]/td[3]");
-    private final By incomingRequestMessage = By.xpath("//h2[text()='Incoming Requests']/following::table[1]//tr[1]/td[4]");
-    private final By incomingRequestStatus = By.xpath("//h2[text()='Incoming Requests']/following::table[1]//tr[1]/td[5]//span[@class='chip']");
-    private final By chatButton = By.xpath("//h2[text()='Incoming Requests']/following::table[1]//tr[1]/td[5]//a[@class='btn ghost' and text='Chat']");
+    private final By incomingRequestSeeker = By.xpath(".//td[2]");
+    private final By incomingRequestPurpose = By.xpath(".//td[3]");
+    private final By incomingRequestMessage = By.xpath(".//td[4]");
+    private final By incomingRequestStatus = By.xpath(".//td[5]//span[contains(concat(' ', normalize-space(@class), ' '), ' chip ')]");
+    private final By chatButton = By.xpath(".//td[5]//a[normalize-space()='Chat' and contains(concat(' ', normalize-space(@class), ' '), ' btn ')]");
+    private final By approveButton = By.xpath(".//button[normalize-space()='Approve']");
+    private final By rejectButton = By.xpath(".//button[normalize-space()='Reject']");
     private final By incomingRequestsEmptyMessage = By.xpath("//h2[text()='Incoming Requests']/following::div[text()='No incoming requests yet.']");
+    private final By approvedLabel = By.xpath(".//td[5]//span[contains(concat(' ', normalize-space(@class), ' '), ' chip ')  and text()='approved']");
+    private final By rejectedLabel = By.xpath(".//td[5]//span[contains(concat(' ', normalize-space(@class), ' '), ' chip ') and translate(normalize-space(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')='rejected']");
+
+
 
     private final By sentRequestsHeading = By.xpath("//h2[text()='Sent Requests']");
     private final By sentRequestsTable = By.xpath("//h2[text()='Sent Requests']/following::table[1]");
@@ -66,13 +72,21 @@ public class MyConsolePage extends BasePage {
 
     public List<WebElement> getIncomingRequestsRows() {
         wait.until(ExpectedConditions.visibilityOfElementLocated(incomingRequestsHeading));
-        if (!driver.findElements(incomingRequestsTable).isEmpty()) {
-            wait.until(ExpectedConditions.visibilityOfElementLocated(incomingRequestsTable));
-            return driver.findElements(incomingRequestsRows);
-        }
 
-        wait.until(ExpectedConditions.visibilityOfElementLocated(incomingRequestsEmptyMessage));
-        return List.of();
+        return wait.until(driver -> {
+            List<WebElement> rows = driver.findElements(incomingRequestsRows).stream()
+                    .filter(WebElement::isDisplayed)
+                    .toList();
+
+            if (!rows.isEmpty()) {
+                return rows;
+            }
+
+            boolean emptyMessageDisplayed = driver.findElements(incomingRequestsEmptyMessage).stream()
+                    .anyMatch(WebElement::isDisplayed);
+
+            return emptyMessageDisplayed ? List.of() : null;
+        });
     }
 
 
@@ -108,6 +122,26 @@ public class MyConsolePage extends BasePage {
         return row.findElement(incomingRequestStatus).getText().trim();
     }
 
+    public int getApprovableIncomingRequestRowIndex() {
+        List<WebElement> rows = getIncomingRequestsRows();
+        for (int index = 0; index < rows.size(); index++) {
+            if (!rows.get(index).findElements(approveButton).isEmpty()) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    public int getRejectableIncomingRequestRowIndex() {
+        List<WebElement> rows = getIncomingRequestsRows();
+        for (int index = 0; index < rows.size(); index++) {
+            if (!rows.get(index).findElements(rejectButton).isEmpty()) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
 
     public boolean isChatButtonDisplayed(int rowIndex) {
         WebElement row = getIncomingRequestsRows().get(rowIndex);
@@ -120,6 +154,38 @@ public class MyConsolePage extends BasePage {
         WebElement row = getIncomingRequestsRows().get(rowIndex);
         WebElement button = row.findElement(chatButton);
         wait.until(ExpectedConditions.elementToBeClickable(button)).click();
+    }
+
+    public void clickApproveButton(int rowIndex) {
+        WebElement row = getIncomingRequestsRows().get(rowIndex);
+        wait.until(ExpectedConditions.elementToBeClickable(row.findElement(approveButton))).click();
+    }
+
+    public void clickRejectButton(int rowIndex) {
+        WebElement row = getIncomingRequestsRows().get(rowIndex);
+        wait.until(ExpectedConditions.elementToBeClickable(row.findElement(rejectButton))).click();
+    }
+
+    public boolean isApprovedLabelDisplayed(int rowIndex) {
+        return wait.until(driver -> {
+            List<WebElement> rows = driver.findElements(incomingRequestsRows).stream()
+                    .filter(WebElement::isDisplayed)
+                    .toList();
+            return rows.size() > rowIndex
+                    && rows.get(rowIndex).findElements(approvedLabel).stream()
+                    .anyMatch(WebElement::isDisplayed);
+        });
+    }
+
+    public boolean isRejectedLabelDisplayed(int rowIndex) {
+        return wait.until(driver -> {
+            List<WebElement> rows = driver.findElements(incomingRequestsRows).stream()
+                    .filter(WebElement::isDisplayed)
+                    .toList();
+            return rows.size() > rowIndex
+                    && rows.get(rowIndex).findElements(rejectedLabel).stream()
+                    .anyMatch(WebElement::isDisplayed);
+        });
     }
 
     public boolean isSentRequestsTableDisplayed() {
