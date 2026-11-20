@@ -37,7 +37,11 @@ public class ProfileCardNavigationTest extends NormalSearchBaseTest {
         searchPage.openFirstProfile();
         new WebDriverWait(driver, Duration.ofSeconds(10))
                 .withMessage("The selected profile destination did not finish loading")
-                .until(ignored -> driver.getCurrentUrl().equals(expectedProfileUrl));
+                .until(ignored -> {
+                    String currentUrl = driver.getCurrentUrl();
+                    Assert.assertNotNull(currentUrl);
+                    return currentUrl.equals(expectedProfileUrl);
+                });
         new WebDriverWait(driver, Duration.ofSeconds(10))
                 .withMessage("The selected user's profile heading did not load")
                 .until(ExpectedConditions.visibilityOfElementLocated(profileHeading));
