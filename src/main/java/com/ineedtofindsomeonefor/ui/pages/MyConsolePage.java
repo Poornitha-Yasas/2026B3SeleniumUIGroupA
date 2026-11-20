@@ -32,15 +32,19 @@ public class MyConsolePage extends BasePage {
 
 
 
-    private final By sentRequestsHeading = By.xpath("//h2[text()='Sent Requests']");
-    private final By sentRequestsTable = By.xpath("//h2[text()='Sent Requests']/following::table[1]");
-    private final By sentRequestsRows = By.xpath("//h2[text()='Sent Requests']/following::table[1]/tbody/tr");
-    private final By sentRequestsCount = By.xpath("//h2[text()='Sent Requests']/following::*[contains(@class,'chip')][1]");
-    private final By sentRequestsEmptyMessage = By.xpath("//h2[text()='Sent Requests']/following::div[text()='No sent requests yet.']");
-    private final By sentRequestSeeker = By.xpath("//h2[text()='Sent Requests']/following::table[1]//tr[1]/td[2]");
-    private final By sentRequestPurpose = By.xpath("//h2[text()='Sent Requests']/following::table[1]//tr[1]/td[3]");
-    private final By sentRequestMessage = By.xpath("//h2[text()='Sent Requests']/following::table[1]//tr[1]/td[4]");
-    private final By sentRequestStatus = By.xpath("//h2[text()='Sent Requests']/following::table[1]//tr[1]/td[5]//span[@class='chip']");
+    // Scope every locator to the Sent Requests card.  Using following::table[1]
+    // can accidentally select the Incoming Requests table, which made the
+    // count (44) disagree with an empty row collection.
+    private final By sentRequestsHeading = By.xpath("//h2[normalize-space()='Sent Requests']");
+    private final By sentRequestsTable = By.xpath("//h2[normalize-space()='Sent Requests']/ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]//table");
+    private final By sentRequestsRows = By.xpath("//h2[normalize-space()='Sent Requests']/ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]//table//tbody/tr");
+    private final By sentRequestsCount = By.xpath("//h2[normalize-space()='Sent Requests']/ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]//*[contains(concat(' ', normalize-space(@class), ' '), ' chip ')][1]");
+    private final By sentRequestsEmptyMessage = By.xpath("//h2[normalize-space()='Sent Requests']/ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]//*[normalize-space()='No sent requests yet.']");
+    private final By sentRequestsLoading = By.xpath("//h2[normalize-space()='Sent Requests']/ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' card ')][1]//*[normalize-space()='Loading...']");
+    private final By sentRequestSeeker = By.xpath(".//td[2]");
+    private final By sentRequestPurpose = By.xpath(".//td[3]");
+    private final By sentRequestMessage = By.xpath(".//td[4]");
+    private final By sentRequestStatus = By.xpath(".//td[5]//span[contains(concat(' ', normalize-space(@class), ' '), ' chip ')]");
 
 
 
@@ -209,6 +213,7 @@ public class MyConsolePage extends BasePage {
     }
 
     public String getSentRequestsCount() {
+        wait.until(driver -> driver.findElements(sentRequestsLoading).stream().noneMatch(WebElement::isDisplayed));
         return wait.until(ExpectedConditions.visibilityOfElementLocated(sentRequestsCount)).getText();
     }
 
