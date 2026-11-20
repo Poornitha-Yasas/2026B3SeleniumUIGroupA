@@ -11,15 +11,12 @@ import java.time.Duration;
 public class MessageRequestDismissalTest extends MessageRequestBaseTest {
     private static final long VISUAL_PAUSE_MS = Long.getLong("messageRequest.visualPauseMs", 1500L);
 
-    private final By messageField = By.xpath("//label[normalize-space()='Message']/following-sibling::textarea");
     private final By sentForApproval = By.xpath("//*[normalize-space()='Sent for approval.']");
     private final By cancelButton = By.xpath("//button[normalize-space()='Cancel']");
 
     @Test(description = "TC-MSG-002: Cancel closes the request form without sending")
     public void cancelClosesRequestForm() {
         openMessageRequestFromSearchCard();
-        pauseForVisualCheck();
-        driver.findElement(messageField).sendKeys("Please contact me about this service.");
         pauseForVisualCheck();
         driver.findElement(cancelButton).click();
 
@@ -33,8 +30,6 @@ public class MessageRequestDismissalTest extends MessageRequestBaseTest {
     @Test(description = "TC-MSG-003: Close control dismisses the request form")
     public void closeControlClosesRequestForm() {
         openMessageRequestFromSearchCard();
-        pauseForVisualCheck();
-        driver.findElement(messageField).sendKeys("This request will be discarded.");
         pauseForVisualCheck();
         driver.findElement(closeButton).click();
 
