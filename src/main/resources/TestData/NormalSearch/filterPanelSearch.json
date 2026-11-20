@@ -1,0 +1,54 @@
+[
+  {
+    "test_id": "TCFP-004",
+    "data": [
+      {
+        "mainCategory": "Home & Office Services",
+        "subCategory": "Plumbing"
+      }
+    ]
+  },
+  {
+    "test_id": "TCFP-005",
+    "data": [
+      {
+        "location": "Colombo"
+      }
+    ]
+  },
+  {
+    "test_id": "TCFP-018",
+    "data": [
+      {
+        "mainCategory": "Home & Office Services",
+        "subCategory": "Plumbing"
+      }
+    ]
+  },
+  {
+    "test_id": "TCFP-019",
+    "data": [
+      {
+        "location": "Batganvila"
+      }
+    ]
+  },
+  {
+    "test_id": "TCFP-020",
+    "data": [
+      {
+        "location": "XYZUnknownCity98765"
+      }
+    ]
+  },
+  {
+    "test_id": "TCFP-021",
+    "data": [
+      {
+        "location": "Colombo",
+        "mainCategory": "Home & Office Services",
+        "subCategory": "Plumbing"
+      }
+    ]
+  }
+]

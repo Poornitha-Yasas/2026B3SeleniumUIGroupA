@@ -2,15 +2,22 @@
 package com.ineedtofindsomeonefor.test.normalsearch;
 
 import com.ineedtofindsomeonefor.ui.functions.FilterPanelFunctions;
+import com.ineedtofindsomeonefor.ui.models.TestData;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
-import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.TimeoutException;
 import org.testng.annotations.Test;
+import org.testng.Reporter;
+import org.testng.SkipException;
 
 import java.time.Duration;
 
 public class FilterPanelSearchTest extends NormalSearchBaseTest {
+
+    public FilterPanelSearchTest() {
+        super("TestData/NormalSearch/filterPanelSearch.json");
+    }
 
     private FilterPanelFunctions filterPanelFunctions;
     private static final String PROFESSIONAL_URL = "https://test.ineedtofindsomeonefor.com/search?q=Plumbing";
@@ -34,7 +41,7 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
     }
 
 
-    @Test(description = "TCFP -001")
+    @Test(description = "TCFP-001")
     public void verifyFilterPanelControls() {
 
         softAssert.assertTrue(
@@ -84,7 +91,7 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
         );
     }
 
-    @Test(description = "TCFP-002 - Verify Minimum Rating input")
+    @Test(description = "TCFP-002")
     public void verifyMinimumRatingFilter() {
 
         filterPanelFunctions.enterMinRating("4");
@@ -99,7 +106,7 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
     }
 
 
-    @Test(description = "TCFP-003 - Verify Search Radius input")
+    @Test(description = "TCFP-003")
     public void verifySearchRadiusFilter() {
 
         filterPanelFunctions.enterSearchRadius("9");
@@ -112,90 +119,23 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
         );
     }
 
-    @Test(description = "TCFP-004")
-    public void verifySubCategorySelection() {
+    @Test(description = "TCFP-004", dataProvider = "commonDataProvider")
+    public void verifySubCategorySelection(TestData data) {
+        filterPanelFunctions.selectMainCategory(data.getMainCategory());
+        filterPanelFunctions.selectSubCategory(data.getSubCategory());
 
-            WebDriverWait wait = new WebDriverWait(
-                    driver, Duration.ofSeconds(20));
+        softAssert.assertEquals(filterPanelFunctions.getSelectMainCategory().trim(), data.getMainCategory(),
+                "Main category selection failed");
+        softAssert.assertEquals(filterPanelFunctions.getSelectSubCategory().trim(), data.getSubCategory(),
+                "Subcategory selection failed");
+    }
 
-            System.out.println("Current URL: " + driver.getCurrentUrl());
+    @Test(description = "TCFP-005", dataProvider = "commonDataProvider")
+    public void verifyLocationInput(TestData data) {
 
-            // Step 1: Wait until Home & Office Services loads
-            wait.until(d -> {
+        filterPanelFunctions.enterLocation(data.getLocation());
 
-                Select mainDropdown = new Select(
-                        filterPanelFunctions.getFilterPanelPage()
-                                .getMainCategoryElement()
-                );
-
-                return mainDropdown.getOptions()
-                        .stream()
-                        .anyMatch(option ->
-                                option.getText().trim()
-                                        .equals("Home & Office Services")
-                        );
-            });
-
-            // Step 2: Print loaded Main Categories
-            Select mainDropdown = new Select(
-                    filterPanelFunctions.getFilterPanelPage()
-                            .getMainCategoryElement()
-            );
-
-            System.out.println("Available Main Categories:");
-
-            for (org.openqa.selenium.WebElement option :
-                    mainDropdown.getOptions()) {
-
-                System.out.println("[" + option.getText() + "]");
-            }
-
-            // Step 3: Select Main Category
-            filterPanelFunctions.selectMainCategory(
-                    "Home & Office Services"
-            );
-
-            // Step 4: Wait for Plumbing Subcategory
-            wait.until(d -> {
-
-                Select subDropdown = new Select(
-                        filterPanelFunctions.getFilterPanelPage()
-                                .getSubCategoryElement()
-                );
-
-                return subDropdown.getOptions()
-                        .stream()
-                        .anyMatch(option ->
-                                option.isEnabled()
-                                        && option.getText().trim()
-                                        .equals("Plumbing")
-                        );
-            });
-
-            // Step 5: Select Subcategory
-            filterPanelFunctions.selectSubCategory("Plumbing");
-
-            // Step 6: Verify Main Category
-            softAssert.assertEquals(
-                    filterPanelFunctions.getSelectMainCategory().trim(),
-                    "Home & Office Services",
-                    "Main category selection failed"
-            );
-
-            // Step 7: Verify Subcategory
-            softAssert.assertEquals(
-                    filterPanelFunctions.getSelectSubCategory().trim(),
-                    "Plumbing",
-                    "Subcategory selection failed"
-            );
-        }
-
-    @Test(description = "TCFP-005")
-    public void verifyLocationInput() {
-
-        filterPanelFunctions.enterLocation("Colombo");
-
-        softAssert.assertEquals(filterPanelFunctions.getLocationValue(), "Colombo", "Location input value mismatch");
+        softAssert.assertEquals(filterPanelFunctions.getLocationValue(), data.getLocation(), "Location input value mismatch");
     }
 
     @Test(description = "TCFP-006")
@@ -209,7 +149,11 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
     @Test(description = "TCFP-007")
     public void verifyZoomInButton() {
 
-        softAssert.assertTrue(filterPanelFunctions.isZoomInButtonDisplayed(), "Zoom In button should be displayed");
+        boolean zoomInDisplayed = filterPanelFunctions.isZoomInButtonDisplayed();
+        softAssert.assertTrue(zoomInDisplayed, "Zoom In button should be displayed");
+        if (!zoomInDisplayed) {
+            return;
+        }
 
         filterPanelFunctions.clickZoomIn();
 
@@ -219,7 +163,11 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
     @Test(description = "TCFP-008")
     public void verifyZoomOutButton() {
 
-        softAssert.assertTrue(filterPanelFunctions.isZoomOutButtonDisplayed(), "Zoom Out button should be displayed");
+        boolean zoomOutDisplayed = filterPanelFunctions.isZoomOutButtonDisplayed();
+        softAssert.assertTrue(zoomOutDisplayed, "Zoom Out button should be displayed");
+        if (!zoomOutDisplayed) {
+            return;
+        }
 
         filterPanelFunctions.clickZoomOut();
 
@@ -244,7 +192,11 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
 
         wait.until(d -> filterPanelFunctions.isSelectedMapPinDisplayed());
 
-        softAssert.assertTrue(filterPanelFunctions.isSelectedMapPinDisplayed(), "Selected map pin should appear");
+        boolean pinDisplayed = filterPanelFunctions.isSelectedMapPinDisplayed();
+        softAssert.assertTrue(pinDisplayed, "Selected map pin should appear");
+        if (!pinDisplayed) {
+            return;
+        }
 
         wait.until(d -> filterPanelFunctions.isClearPinButtonDisplayed());
 
@@ -265,7 +217,11 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
 
         wait.until(d -> filterPanelFunctions.getFilterPanelPage().isFindFriendIntentDisplayed());
 
-        softAssert.assertTrue(filterPanelFunctions.getFilterPanelPage().isFindFriendIntentDisplayed(), "Find a Friend intent should be displayed");
+        boolean intentDisplayed = filterPanelFunctions.getFilterPanelPage().isFindFriendIntentDisplayed();
+        softAssert.assertTrue(intentDisplayed, "Find a Friend intent should be displayed");
+        if (!intentDisplayed) {
+            return;
+        }
 
         filterPanelFunctions.clickFindFriendIntent();
     }
@@ -280,8 +236,11 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
         wait.until(d ->
                 filterPanelFunctions.getFilterPanelPage().isStudyBuddyIntentDisplayed());
 
-        softAssert.assertTrue(
-                filterPanelFunctions.getFilterPanelPage().isStudyBuddyIntentDisplayed(), "Study Buddy intent should be displayed");
+        boolean intentDisplayed = filterPanelFunctions.getFilterPanelPage().isStudyBuddyIntentDisplayed();
+        softAssert.assertTrue(intentDisplayed, "Study Buddy intent should be displayed");
+        if (!intentDisplayed) {
+            return;
+        }
 
         filterPanelFunctions.clickStudyBuddyIntent();
     }
@@ -297,6 +256,183 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
 
         softAssert.assertEquals(
                 Double.parseDouble(filterPanelFunctions.getSearchRadiusValue()), 9.0, 0.0001, "Search radius should equal 9");
+    }
+
+    @Test(description = "TCFP-014")
+    public void verifyNegativeSearchRadiusHtmlValidation() {
+        filterPanelFunctions.enterSearchRadius("-5");
+        filterPanelFunctions.blurSearchRadius();
+
+        var validation = filterPanelFunctions.getSearchRadiusValidation();
+        softAssert.assertEquals(validation.min(), "1", "Search radius should declare an HTML minimum of 1");
+        softAssert.assertTrue(validation.willValidate(), "Search radius should participate in HTML validation");
+        softAssert.assertTrue(validation.rangeUnderflow(), "Negative search radius should flag HTML range underflow");
+        softAssert.assertFalse(validation.valid(), "Negative search radius should be invalid under HTML constraints");
+    }
+
+    @Test(description = "TCFP-015")
+    public void verifyNonNumericSearchRadiusHtmlInput() {
+        filterPanelFunctions.enterSearchRadius("abc");
+        var afterEntry = filterPanelFunctions.getSearchRadiusValidation();
+        filterPanelFunctions.blurSearchRadius();
+        var afterBlur = filterPanelFunctions.getSearchRadiusValidation();
+
+        softAssert.assertEquals(afterEntry.type(), "number", "Search radius should use an HTML numeric input");
+        softAssert.assertEquals(afterEntry.value(), "", "Alphabetic characters should not be retained by the numeric input");
+        softAssert.assertEquals(afterBlur.value(), "", "Search radius should remain empty after blur");
+        softAssert.assertTrue(afterBlur.valid(), "An empty optional radius should satisfy HTML constraints");
+    }
+
+    @Test(description = "TCFP-016")
+    public void verifyNegativeMinimumRatingHtmlValidation() {
+        filterPanelFunctions.enterMinRating("-1");
+        filterPanelFunctions.blurMinRating();
+
+        var validation = filterPanelFunctions.getMinRatingValidation();
+        softAssert.assertEquals(validation.min(), "0", "Minimum rating should declare an HTML minimum of 0");
+        softAssert.assertTrue(validation.willValidate(), "Minimum rating should participate in HTML validation");
+        softAssert.assertTrue(validation.rangeUnderflow(), "Negative minimum rating should flag HTML range underflow");
+        softAssert.assertFalse(validation.valid(), "Negative minimum rating should be invalid under HTML constraints");
+    }
+
+    @Test(description = "TCFP-017")
+    public void verifyMinimumRatingAboveRangeHtmlValidation() {
+        filterPanelFunctions.enterMinRating("6");
+        filterPanelFunctions.blurMinRating();
+
+        var validation = filterPanelFunctions.getMinRatingValidation();
+        softAssert.assertEquals(validation.max(), "5", "Minimum rating should declare an HTML maximum of 5");
+        softAssert.assertTrue(validation.willValidate(), "Minimum rating should participate in HTML validation");
+        softAssert.assertTrue(validation.rangeOverflow(), "Minimum rating above 5 should flag HTML range overflow");
+        softAssert.assertFalse(validation.valid(), "Minimum rating above 5 should be invalid under HTML constraints");
+    }
+
+
+    @Test(description = "TCFP-018", dataProvider = "commonDataProvider", groups = {"filter-panel-diagnostic"})
+    public void verifyDependentSubCategoryWhenMainCategoryChanges(TestData data) {
+        String homeAndOffice = data.getMainCategory();
+        String plumbing = data.getSubCategory();
+        String education = "Education";
+
+        filterPanelFunctions.selectMainCategory(homeAndOffice);
+        String initialMainCategory = filterPanelFunctions.getSelectMainCategory().trim();
+        softAssert.assertEquals(initialMainCategory, homeAndOffice,
+                "Home & Office Services must be selected before choosing Plumbing");
+        if (!homeAndOffice.equals(initialMainCategory)) {
+            return;
+        }
+
+        filterPanelFunctions.selectSubCategory(plumbing);
+        String initialSubCategory = filterPanelFunctions.getSelectSubCategory().trim();
+        softAssert.assertEquals(initialSubCategory, plumbing,
+                "Plumbing must be selected before changing Main Category");
+        if (!plumbing.equals(initialSubCategory)) {
+            return;
+        }
+        var previousOptions = filterPanelFunctions.getAvailableSubCategories();
+
+        filterPanelFunctions.selectMainCategory(education);
+        var subCategory = filterPanelFunctions.waitForSubCategoryRefresh(previousOptions);
+        Reporter.log("TCFP-018 - After selecting Education, available subcategories: "
+                + subCategory.availableOptions() + ", selected label: [" + subCategory.selectedLabel()
+                + "], selected value: [" + subCategory.selectedValue() + "]", true);
+
+        String selectedMainCategory = filterPanelFunctions.getSelectMainCategory().trim();
+        boolean plumbingAvailable = subCategory.availableOptions().contains(plumbing);
+        softAssert.assertEquals(selectedMainCategory, education, "Education should be selected");
+        softAssert.assertFalse(plumbingAvailable,
+                "Plumbing should no longer be selectable under Education");
+        softAssert.assertNotEquals(subCategory.selectedLabel(), plumbing,
+                "Plumbing should no longer be selected under Education");
+
+
+        if (!education.equals(selectedMainCategory) || plumbingAvailable
+                || plumbing.equals(subCategory.selectedLabel())) {
+            return;
+        }
+        throw new SkipException("TCFP-018 - The dropdown state was logged. "
+                + "The expected Subcategory reset behavior requires confirmation.");
+    }
+
+    @Test(description = "TCFP-019", dataProvider = "commonDataProvider")
+    public void verifyNoMatchingProfessionals(TestData data) {
+        String noMatchLocation = data.getLocation();
+        int baselineCount = filterPanelFunctions.waitForVisibleSearchResults();
+        Reporter.log("TCFP-019 - Visible professional results before filtering: " + baselineCount, true);
+
+        filterPanelFunctions.enterLocation(noMatchLocation);
+        try {
+            filterPanelFunctions.waitForNoSearchResults(noMatchLocation);
+        } catch (TimeoutException timeout) {
+            softAssert.fail("Search did not show the empty state with zero visible results for "
+                    + noMatchLocation, timeout);
+        }
+    }
+
+    @Test(description = "TCFP-020", dataProvider = "commonDataProvider", groups = {"filter-panel-diagnostic"})
+    public void investigateUnknownLocationHandling(TestData data) {
+        String unknownLocation = data.getLocation();
+        var beforeEntry = filterPanelFunctions.observeLocation();
+        filterPanelFunctions.enterLocation(unknownLocation);
+        var afterEntry = filterPanelFunctions.observeLocation();
+        filterPanelFunctions.blurLocation();
+        var afterBlur = filterPanelFunctions.observeLocation();
+
+        Reporter.log("TCFP-020 - Before entry: " + beforeEntry, true);
+        Reporter.log("TCFP-020 - After entering " + unknownLocation + ": " + afterEntry, true);
+        Reporter.log("TCFP-020 - After blur: " + afterBlur, true);
+
+        var invalidAfterEntry = afterEntry.invalidCoordinateParameters();
+        var invalidAfterBlur = afterBlur.invalidCoordinateParameters();
+        softAssert.assertTrue(invalidAfterEntry.isEmpty(),
+                "Search URL should not contain invalid coordinates after entry: " + invalidAfterEntry);
+        softAssert.assertTrue(invalidAfterBlur.isEmpty(),
+                "Search URL should not contain invalid coordinates after blur: " + invalidAfterBlur);
+        if (!invalidAfterEntry.isEmpty() || !invalidAfterBlur.isEmpty()) {
+            return;
+        }
+        throw new SkipException("TCFP-020 - Autocomplete and validation behavior require confirmation. "
+                + "The diagnostic checks URL coordinates only.");
+    }
+
+    @Test(description = "TCFP-021", dataProvider = "commonDataProvider")
+    public void verifyAutomaticProfessionalFiltering(TestData data) {
+        String location = data.getLocation();
+        String mainCategory = data.getMainCategory();
+        String subCategory = data.getSubCategory();
+
+        filterPanelFunctions.waitForVisibleSearchResults();
+        var baseline = filterPanelFunctions.observeProfessionalResults();
+        boolean matchingBaselineCard = baseline.cards().stream().anyMatch(card -> card.matches(subCategory, location));
+        boolean excludedBaselineCard = baseline.cards().stream()
+                .anyMatch(card -> !card.profession().isBlank() && !card.location().isBlank()
+                        && !card.matches(subCategory, location));
+        if (!matchingBaselineCard || !excludedBaselineCard) {
+            throw new SkipException("TCFP-021 requires a baseline with a matching card and a card that should be excluded.");
+        }
+
+        filterPanelFunctions.enterLocation(location);
+        filterPanelFunctions.waitForAppliedLocation(location);
+        filterPanelFunctions.selectMainCategory(mainCategory);
+        filterPanelFunctions.selectSubCategory(subCategory);
+        filterPanelFunctions.waitForAppliedLocation(location);
+        var filtered = filterPanelFunctions.observeProfessionalResults();
+
+        String actualMain = filterPanelFunctions.getSelectMainCategory().trim();
+        String actualSub = filterPanelFunctions.getSelectSubCategory().trim();
+        String actualLocation = filterPanelFunctions.getLocationValue();
+        softAssert.assertEquals(actualMain, mainCategory, "Main category should remain selected after filtering");
+        softAssert.assertEquals(actualSub, subCategory, "Subcategory should remain selected after filtering");
+        softAssert.assertEquals(actualLocation, location, "Location should remain applied after filtering");
+
+        softAssert.assertFalse(filtered.emptyStateVisible(), "The matching baseline professional should remain available");
+        softAssert.assertFalse(filtered.cards().isEmpty(), "Filtered results should contain a matching professional card");
+        for (var card : filtered.cards()) {
+            softAssert.assertEquals(card.profession(), subCategory, "Result card should display the selected profession");
+            softAssert.assertEquals(card.location(), location, "Result card should display the selected location");
+        }
+        Reporter.log("TCFP-021 - Baseline cards: " + baseline.cards()
+                + ", filtered cards: " + filtered.cards(), true);
     }
 
 }

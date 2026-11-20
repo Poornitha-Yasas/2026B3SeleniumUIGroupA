@@ -4,6 +4,8 @@ package com.ineedtofindsomeonefor.ui.functions;
 import com.ineedtofindsomeonefor.ui.pages.FilterPanelPage;
 import org.openqa.selenium.WebDriver;
 
+import java.util.List;
+
 public class FilterPanelFunctions {
 
     private final  FilterPanelPage filterPanelPage;
@@ -46,6 +48,30 @@ public class FilterPanelFunctions {
         return filterPanelPage.getLocationValue();
     }
 
+    public void blurLocation() {
+        filterPanelPage.blurLocation();
+    }
+
+    public FilterPanelPage.LocationObservation observeLocation() {
+        return filterPanelPage.observeLocation();
+    }
+
+    public int waitForVisibleSearchResults() {
+        return filterPanelPage.waitForVisibleSearchResults();
+    }
+
+    public void waitForAppliedLocation(String location) {
+        filterPanelPage.waitForAppliedLocation(location);
+    }
+
+    public FilterPanelPage.ProfessionalResults observeProfessionalResults() {
+        return filterPanelPage.observeProfessionalResults();
+    }
+
+    public void waitForNoSearchResults(String location) {
+        filterPanelPage.waitForNoSearchResults(location);
+    }
+
     public boolean isMainCategoryDisplayed() {
         return filterPanelPage.isMainCategoryDisplayed();
     }
@@ -70,6 +96,14 @@ public class FilterPanelFunctions {
         filterPanelPage.selectSubCategory(subCategory);
     }
 
+    public List<String> getAvailableSubCategories() {
+        return filterPanelPage.getAvailableSubCategories();
+    }
+
+    public FilterPanelPage.SubCategoryState waitForSubCategoryRefresh(List<String> previousOptions) {
+        return filterPanelPage.waitForSubCategoryRefresh(previousOptions);
+    }
+
     public boolean isMinRatingDisplayed(){
         return filterPanelPage.isMinRatingDisplayed();
     }
@@ -92,6 +126,22 @@ public class FilterPanelFunctions {
 
     public String getSearchRadiusValue(){
         return filterPanelPage.getSearchRadiusValue();
+    }
+
+    public void blurSearchRadius() {
+        filterPanelPage.blurSearchRadius();
+    }
+
+    public void blurMinRating() {
+        filterPanelPage.blurMinRating();
+    }
+
+    public FilterPanelPage.NumericValidation getSearchRadiusValidation() {
+        return filterPanelPage.getSearchRadiusValidation();
+    }
+
+    public FilterPanelPage.NumericValidation getMinRatingValidation() {
+        return filterPanelPage.getMinRatingValidation();
     }
 
     public boolean isMapDisplayed() {
