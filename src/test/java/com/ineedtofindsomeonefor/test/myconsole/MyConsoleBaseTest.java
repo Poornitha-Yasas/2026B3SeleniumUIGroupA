@@ -5,6 +5,7 @@ import com.ineedtofindsomeonefor.ui.functions.MyConsoleFunctions;
 import com.ineedtofindsomeonefor.ui.functions.NavigationFunctions;
 import com.ineedtofindsomeonefor.ui.functions.SignInFunctions;
 import com.ineedtofindsomeonefor.ui.models.TestData;
+import com.ineedtofindsomeonefor.ui.pages.HomePage;
 import com.ineedtofindsomeonefor.ui.utils.JsonHandler;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
@@ -38,10 +39,13 @@ public class MyConsoleBaseTest extends BaseTest {
         TestData testData = testDataList.get(0);
 
         navigationFunctions.navigateToSignInPage();
-        signInFunctions.signInUsingCredentials(
+        HomePage homePage = signInFunctions.signInUsingCredentials(
                 testData.getLoginEmail(),
                 testData.getLoginPassword()
         );
+        // Wait for the authenticated navigation bar before the first
+        // @BeforeMethod attempts to open My Console.
+        homePage.getGreetingText();
     }
 
     @BeforeMethod(alwaysRun = true)
