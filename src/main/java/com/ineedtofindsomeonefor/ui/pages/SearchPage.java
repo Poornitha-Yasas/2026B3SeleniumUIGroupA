@@ -27,6 +27,7 @@ public class SearchPage extends BasePage {
     // elements. Each card has one stable View Profile control.
     private final By searchResults = By.xpath(
             "//a[normalize-space()='View Profile'] | //button[normalize-space()='View Profile']");
+    private final By messageButtons = By.xpath("//button[normalize-space()='Message']");
 
     public SearchPage(WebDriver driver) {
         super(driver);
@@ -53,6 +54,15 @@ public class SearchPage extends BasePage {
                 !driver.findElements(searchResults).isEmpty()
                         || !driver.findElements(noResultsMessage).isEmpty());
         return selenium.findElements(searchResults).size();
+    }
+
+    /** Opens the request form from the first search result card. */
+    public void clickFirstMessageButton() {
+        int resultCount = getSearchResultCount();
+        if (resultCount == 0) {
+            throw new IllegalStateException("Cannot open a message request because the search returned no results");
+        }
+        selenium.click(messageButtons);
     }
 
     public void clearLocationFilter() {
