@@ -16,7 +16,7 @@ import org.testng.annotations.BeforeClass;
 import java.time.Duration;
 import java.util.List;
 
-/** Signed-in browser setup shared by message request tests. */
+
 public class MessageRequestBaseTest extends BaseTest {
     protected final By requestDialog = By.xpath("//*[@role='dialog' and @aria-modal='true']");
     protected final By closeButton = By.xpath("//button[@aria-label='Close request contact modal']");
@@ -29,15 +29,17 @@ public class MessageRequestBaseTest extends BaseTest {
     public void signInForMessageRequestTests() {
         List<TestData> credentials = JsonHandler.getTestDataListById(
                 "TestData/Authentication/auth.json", "TC-001");
-        if (credentials.isEmpty() || credentials.get(0).getLoginEmail() == null
-                || credentials.get(0).getLoginPassword() == null
-                || credentials.get(0).getLoginEmail().isBlank()
-                || credentials.get(0).getLoginPassword().isBlank()) {
+        if (credentials.isEmpty()) {
             throw new IllegalStateException("Valid TC-001 credentials are required in "
                     + "TestData/Authentication/auth.json for message request tests");
         }
 
-        TestData account = credentials.get(0);
+        TestData account = credentials.getFirst();
+        if (account.getLoginEmail() == null || account.getLoginPassword() == null
+                || account.getLoginEmail().isBlank() || account.getLoginPassword().isBlank()) {
+            throw new IllegalStateException("Valid TC-001 credentials are required in "
+                    + "TestData/Authentication/auth.json for message request tests");
+        }
         new NavigationFunctions(driver).navigateToSignInPage();
         HomePage homePage = new SignInFunctions(driver)
                 .signInUsingCredentials(account.getLoginEmail(), account.getLoginPassword());

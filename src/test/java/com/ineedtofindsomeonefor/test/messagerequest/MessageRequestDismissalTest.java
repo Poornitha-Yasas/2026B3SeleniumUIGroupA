@@ -7,8 +7,10 @@ import org.testng.annotations.Test;
 
 import java.time.Duration;
 
-/** Separate Cancel and Close behavior checks for the message request modal. */
+
 public class MessageRequestDismissalTest extends MessageRequestBaseTest {
+    private static final long VISUAL_PAUSE_MS = Long.getLong("messageRequest.visualPauseMs", 1500L);
+
     private final By messageField = By.xpath("//label[normalize-space()='Message']/following-sibling::textarea");
     private final By sentForApproval = By.xpath("//*[normalize-space()='Sent for approval.']");
     private final By cancelButton = By.xpath("//button[normalize-space()='Cancel']");
@@ -16,10 +18,13 @@ public class MessageRequestDismissalTest extends MessageRequestBaseTest {
     @Test(description = "TC-MSG-002: Cancel closes the request form without sending")
     public void cancelClosesRequestForm() {
         openMessageRequestFromSearchCard();
+        pauseForVisualCheck();
         driver.findElement(messageField).sendKeys("Please contact me about this service.");
+        pauseForVisualCheck();
         driver.findElement(cancelButton).click();
 
         softAssert.assertTrue(waitForRequestDialogToClose(), "Cancel should close the dialog");
+        pauseForVisualCheck();
         softAssert.assertTrue(driver.findElements(sentForApproval).isEmpty(),
                 "Cancel should not submit the request");
         softAssert.assertAll();
@@ -28,10 +33,13 @@ public class MessageRequestDismissalTest extends MessageRequestBaseTest {
     @Test(description = "TC-MSG-003: Close control dismisses the request form")
     public void closeControlClosesRequestForm() {
         openMessageRequestFromSearchCard();
+        pauseForVisualCheck();
         driver.findElement(messageField).sendKeys("This request will be discarded.");
+        pauseForVisualCheck();
         driver.findElement(closeButton).click();
 
         softAssert.assertTrue(waitForRequestDialogToClose(), "Close should dismiss the dialog");
+        pauseForVisualCheck();
         softAssert.assertTrue(driver.findElements(sentForApproval).isEmpty(),
                 "Close should not submit the request");
         softAssert.assertAll();
@@ -41,5 +49,17 @@ public class MessageRequestDismissalTest extends MessageRequestBaseTest {
         return new WebDriverWait(driver, Duration.ofSeconds(10))
                 .withMessage("The message request dialog did not close")
                 .until(ExpectedConditions.invisibilityOfElementLocated(requestDialog));
+    }
+
+    private void pauseForVisualCheck() {
+        if (VISUAL_PAUSE_MS <= 0) {
+            return;
+        }
+        try {
+            Thread.sleep(VISUAL_PAUSE_MS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Visual pause was interrupted", interrupted);
+        }
     }
 }

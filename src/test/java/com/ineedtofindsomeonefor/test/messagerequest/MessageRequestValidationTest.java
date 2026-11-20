@@ -4,7 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.testng.annotations.Test;
 
-/** Empty-message validation checks, separate from the positive send flow. */
+
 public class MessageRequestValidationTest extends MessageRequestBaseTest {
     private final By messageField = By.xpath("//label[normalize-space()='Message']/following-sibling::textarea");
     private final By sendButton = By.xpath("//button[normalize-space()='Send message']");

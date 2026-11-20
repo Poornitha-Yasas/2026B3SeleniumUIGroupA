@@ -9,7 +9,7 @@ import org.testng.annotations.Test;
 
 import java.time.Duration;
 
-/** One complete positive message-request flow using a single modal. */
+
 public class MessageRequestTest extends MessageRequestBaseTest {
     private final By purposeSelect = By.xpath("//label[normalize-space()='Purpose']/following-sibling::select");
     private final By serviceInput = By.xpath("//label[normalize-space()='Service']/following-sibling::input");
