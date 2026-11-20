@@ -7,7 +7,6 @@
         "displayName": "Pi",
         "registeringAs": "Seeker",
         "bornCity": "Kurunegala",
-        "bornCountry": "Sri Lanka",
         "detailsBio": "hiii",
         "createAccountButton": "Create account",
         "selectTermsCheckbox": true,
@@ -38,6 +37,75 @@
         "bothClearPin": true,
         "bothCity": "Kurunegala",
         "bothCountry": "Sri Lanka",
+        "bothBio": "Hi All",
+        "bothCreateAccountButton": "Create account",
+        "selectTermsCheckbox": true,
+        "clickAgreeButton": true,
+        "verificationEmail": "sanathkaushalya@gmail.com",
+        "verificationCode": "123456",
+        "verificationButton": "Verify and continue"
+      }
+    ]
+  },
+  {
+    "tcId": "REG-003",
+    "data": [
+      {
+        "registerPassword": "Test@123",
+        "displayName": "Pi",
+        "registeringAs": "Seeker",
+        "bornCity": "Kurunegala",
+        "detailsBio": "hiii",
+        "createAccountButton": "Create account"
+      }
+    ]
+  },
+  {
+    "tcId": "REG-004",
+    "data": [
+      {
+        "displayName": "Pi",
+        "registeringAs": "Seeker",
+        "bornCity": "Kurunegala",
+        "detailsBio": "hiii"
+      }
+    ]
+  },
+  {
+    "tcId": "REG-005",
+    "data": [
+      {
+        "registerEmail": "piyumick8789@gmail.com",
+        "registerPassword": "Test@123",
+        "displayName": "Pi",
+        "registeringAs": "Seeker",
+        "bornCity": "Kurunegala",
+        "detailsBio": "hiii",
+        "selectTermsCheckbox": true,
+        "clickAgreeButton": true
+      }
+    ]
+  },
+  {
+    "tcId": "REG-006",
+    "data": [
+      {
+        "bothRegisterPassword": "Test@123",
+        "bothDisplayName": "Pi",
+        "bothRole": "Both",
+        "bothSpecialCategory": "Design",
+        "bothSubCategory": "Logo & Branding",
+        "bothExperiencedYears": "2",
+        "bothHourlyRate": "500",
+        "bothPrimaryWorkArea": "Colombo",
+        "bothPreferredArea": "Nugegoda",
+        "bothRateCurrency": "LKR",
+        "bothServiceRadius": "10",
+        "bothServiceLocationPin": true,
+        "bothUseMyLocation": true,
+        "bothClearPin": true,
+        "bothCity": "Kurunegala",
+        "bothCountry": "Sri Lanka",
         "bothBio":"Hi All",
         "bothCreateAccountButton": "Create account",
         "selectTermsCheckbox": true,
@@ -47,5 +115,57 @@
         "verificationButton": "Verify and continue"
       }
     ]
+  },
+  {
+    "tcId": "REG-007",
+    "data": [
+      {
+        "bothRegisterEmail": "user@example.com",
+        "bothDisplayName": "Pi",
+        "bothRole": "Both",
+        "bothSpecialCategory": "Design",
+        "bothSubCategory": "Logo & Branding",
+        "bothExperiencedYears": "2",
+        "bothHourlyRate": "500",
+        "bothPrimaryWorkArea": "Colombo",
+        "bothPreferredArea": "Nugegoda",
+        "bothRateCurrency": "LKR",
+        "bothServiceRadius": "10",
+        "bothServiceLocationPin": true,
+        "bothUseMyLocation": true,
+        "bothClearPin": true,
+        "bothCity": "Kurunegala",
+        "bothCountry": "Sri Lanka",
+        "bothBio": "Hi All"
+      }
+    ]
+  },
+  {
+    "tcId": "REG-008",
+    "data": [
+      {
+        "bothRegisterEmail": "piyumick8789@gmail.com",
+        "bothRegisterPassword": "Test@123",
+        "bothDisplayName": "Pi",
+        "bothRole": "Both",
+        "bothSpecialCategory": "Design",
+        "bothSubCategory": "Logo & Branding",
+        "bothExperiencedYears": "2",
+        "bothHourlyRate": "500",
+        "bothPrimaryWorkArea": "Colombo",
+        "bothPreferredArea": "Nugegoda",
+        "bothRateCurrency": "LKR",
+        "bothServiceRadius": "10",
+        "bothServiceLocationPin": true,
+        "bothUseMyLocation": true,
+        "bothClearPin": true,
+        "bothCity": "Kurunegala",
+        "bothCountry": "Sri Lanka",
+        "bothBio": "Hi All",
+        "selectTermsCheckbox": true,
+        "clickAgreeButton": true
+      }
+    ]
   }
+
 ]

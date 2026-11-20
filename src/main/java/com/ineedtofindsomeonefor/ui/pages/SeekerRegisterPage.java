@@ -4,6 +4,8 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
+
 public class SeekerRegisterPage extends BasePage {
 
     private final By registerEmail = By.xpath("//label[text()=\"Email\"]/following-sibling::input");
@@ -14,6 +16,10 @@ public class SeekerRegisterPage extends BasePage {
     private final By bornCountry = By.xpath("//label[text()=\"Country\"]/following-sibling::input");
     private final By detailsBio = By.xpath("//label[text()=\"Bio\"]/following-sibling::textarea");
     private final By createAccountButton = By.xpath("//button[text()=\"Create account\"]");
+    private final By verificationCode = By.xpath("//label[text()=\"6-digit code\"]/following-sibling::input");
+    private final By registrationError = By.xpath(
+            "//*[contains(@class,'error-text') or (contains(@class,'muted') and contains(@style,'crimson'))]");
+    private final By agreementContinueButton = By.xpath("//button[text()='I agree and continue']");
 
     public SeekerRegisterPage(WebDriver driver) {
         super(driver);
@@ -58,5 +64,52 @@ public class SeekerRegisterPage extends BasePage {
 
     public String getCreateAccountButtonText() {
         return selenium.getText(createAccountButton);
+    }
+
+    public String waitForEmailValidationMessage() {
+        return waitForFieldValidationMessage(registerEmail);
+    }
+
+    public String waitForPasswordValidationMessage() {
+        return waitForFieldValidationMessage(registerPassword);
+    }
+
+    private String waitForFieldValidationMessage(By field) {
+        selenium.waitUntilPresent(field);
+        String validationMessage = (String) selenium.executeScript(
+                "return arguments[0].validationMessage;", selenium.findElement(field));
+        if (validationMessage == null || validationMessage.isBlank()) {
+            throw new IllegalStateException("The browser did not provide a validation message for " + field);
+        }
+        return validationMessage;
+    }
+
+    public boolean isRegistrationFormDisplayed() {
+        return selenium.isDisplayed(registerEmail)
+                && selenium.isDisplayed(registerPassword)
+                && selenium.isDisplayed(createAccountButton);
+    }
+
+    public String waitForRegistrationError() {
+        return selenium.getText(registrationError);
+    }
+
+    public boolean isRegistrationErrorDisplayed() {
+        return selenium.isDisplayed(registrationError);
+    }
+
+    public boolean waitForRegistrationOutcome() {
+        return new WebDriverWait(driver, Duration.ofSeconds(10)).until(currentDriver ->
+                selenium.isDisplayed(verificationCode)
+                        || selenium.isDisplayed(registrationError)
+                        || selenium.isDisplayed(agreementContinueButton));
+    }
+
+    public boolean isVerificationStepDisplayed() {
+        return selenium.isDisplayed(verificationCode);
+    }
+
+    public boolean isRegistrationAgreementDisplayed() {
+        return selenium.isDisplayed(agreementContinueButton);
     }
 }
