@@ -25,4 +25,6 @@ public class NavigationFunctions {
         landingPage.clickOnFindMenuButton();
     }
 
+    public void navigateToMyConsole(){landingPage.clickOnMyConsole();}
+
 }
