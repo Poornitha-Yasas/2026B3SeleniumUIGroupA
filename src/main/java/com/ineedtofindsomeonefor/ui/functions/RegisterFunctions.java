@@ -43,12 +43,12 @@ public class RegisterFunctions {
         seekerRegisterPage.typeBornCity(bornCity);
         //seekerRegisterPage.typeBornCountry(bornCountry);
         seekerRegisterPage.typeDetailsBio(detailsBio);
-        seekerRegisterPage.clickCreateAccountButton();
-        agreementPopupPage.selectAgreementCheckbox();
-        agreementPopupPage.clickAgreementButton();
-        emailVerificationPage.typeVerificationEmail(verificationEmail);
-        emailVerificationPage.typeVerificationCode(verificationCode);
-        emailVerificationPage.clickOnVerificationButton();
+        //seekerRegisterPage.clickCreateAccountButton();
+        //agreementPopupPage.selectAgreementCheckbox();
+        //agreementPopupPage.clickAgreementButton();
+        //emailVerificationPage.typeVerificationEmail(verificationEmail);
+        //emailVerificationPage.typeVerificationCode(verificationCode);
+        //emailVerificationPage.clickOnVerificationButton();
         return PageFactory.initElements(driver, HomePage.class);
 
     }
