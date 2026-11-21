@@ -16,6 +16,10 @@ public class TestData {
     private String location;
     private String mainCategory;
     private String subCategory;
+    private String minRating;
+    private String searchRadius;
+    private String nextMainCategory;
+    private String searchUrl;
 
     private String role;
     private String displayName;
