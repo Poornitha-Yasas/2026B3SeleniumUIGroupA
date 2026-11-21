@@ -3,6 +3,7 @@ package com.ineedtofindsomeonefor.test.normalsearch;
 
 import com.ineedtofindsomeonefor.ui.functions.FilterPanelFunctions;
 import com.ineedtofindsomeonefor.ui.models.TestData;
+import com.ineedtofindsomeonefor.ui.utils.JsonHandler;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
@@ -20,20 +21,20 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
     }
 
     private FilterPanelFunctions filterPanelFunctions;
-    private static final String PROFESSIONAL_URL = "https://test.ineedtofindsomeonefor.com/search?q=Plumbing";
-
-    private static final String FRIEND_URL = "https://test.ineedtofindsomeonefor.com/search?q=Study%20Buddy";
+    private String professionalSearchUrl;
 
 
     @BeforeClass(alwaysRun = true)
     public void initializeFunctions() {
         filterPanelFunctions = new FilterPanelFunctions(driver);
+        professionalSearchUrl = JsonHandler.getTestDataListById(assertionFilePath, "FILTER_PANEL_SETUP")
+                .getFirst().getSearchUrl();
     }
 
     @BeforeMethod(alwaysRun = true)
     public void setupFilterPanel() {
 
-        driver.get("https://test.ineedtofindsomeonefor.com/search?q=Plumbing");
+        driver.get(professionalSearchUrl);
 
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
 
@@ -91,10 +92,10 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
         );
     }
 
-    @Test(description = "TCFP-002")
-    public void verifyMinimumRatingFilter() {
+    @Test(description = "TCFP-002", dataProvider = "commonDataProvider")
+    public void verifyMinimumRatingFilter(TestData data) {
 
-        filterPanelFunctions.enterMinRating("4");
+        filterPanelFunctions.enterMinRating(data.getMinRating());
 
 
         String actualRating =
@@ -102,20 +103,21 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
 
 
         softAssert.assertEquals(
-                Double.parseDouble(actualRating), 4.0, 0.0001, "Minimum rating should be 4");
+                Double.parseDouble(actualRating), Double.parseDouble(data.getMinRating()),
+                0.0001, "Minimum rating should match the entered value");
     }
 
 
-    @Test(description = "TCFP-003")
-    public void verifySearchRadiusFilter() {
+    @Test(description = "TCFP-003", dataProvider = "commonDataProvider")
+    public void verifySearchRadiusFilter(TestData data) {
 
-        filterPanelFunctions.enterSearchRadius("9");
+        filterPanelFunctions.enterSearchRadius(data.getSearchRadius());
 
         String actualRadius =
                 filterPanelFunctions.getSearchRadiusValue();
 
         softAssert.assertEquals(
-                actualRadius, "9", "Search radius should be 9"
+                actualRadius, data.getSearchRadius(), "Search radius should match the entered value"
         );
     }
 
@@ -208,10 +210,10 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
     }
 
 
-    @Test(description = "TCFP-011")
-    public void verifyFindFriendIntent() {
+    @Test(description = "TCFP-011", dataProvider = "commonDataProvider")
+    public void verifyFindFriendIntent(TestData data) {
 
-        driver.get(FRIEND_URL);
+        driver.get(data.getSearchUrl());
 
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
@@ -226,10 +228,10 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
         filterPanelFunctions.clickFindFriendIntent();
     }
 
-    @Test(description = "TCFP-012")
-    public void verifyStudyBuddyIntent() {
+    @Test(description = "TCFP-012", dataProvider = "commonDataProvider")
+    public void verifyStudyBuddyIntent(TestData data) {
 
-        driver.get(FRIEND_URL);
+        driver.get(data.getSearchUrl());
 
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
@@ -245,22 +247,24 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
         filterPanelFunctions.clickStudyBuddyIntent();
     }
 
-    @Test(description = "TCFP-013")
-    public void verifyCombinedFilterInputs() {
+    @Test(description = "TCFP-013", dataProvider = "commonDataProvider")
+    public void verifyCombinedFilterInputs(TestData data) {
 
-        filterPanelFunctions.enterMinRating("4");
-        filterPanelFunctions.enterSearchRadius("9");
-
-        softAssert.assertEquals(
-                Double.parseDouble(filterPanelFunctions.getMinRatingValue()), 4.0, 0.0001, "Minimum rating should equal 4");
+        filterPanelFunctions.enterMinRating(data.getMinRating());
+        filterPanelFunctions.enterSearchRadius(data.getSearchRadius());
 
         softAssert.assertEquals(
-                Double.parseDouble(filterPanelFunctions.getSearchRadiusValue()), 9.0, 0.0001, "Search radius should equal 9");
+                Double.parseDouble(filterPanelFunctions.getMinRatingValue()), Double.parseDouble(data.getMinRating()),
+                0.0001, "Minimum rating should match the entered value");
+
+        softAssert.assertEquals(
+                Double.parseDouble(filterPanelFunctions.getSearchRadiusValue()), Double.parseDouble(data.getSearchRadius()),
+                0.0001, "Search radius should match the entered value");
     }
 
-    @Test(description = "TCFP-014")
-    public void verifyNegativeSearchRadiusHtmlValidation() {
-        filterPanelFunctions.enterSearchRadius("-5");
+    @Test(description = "TCFP-014", dataProvider = "commonDataProvider")
+    public void verifyNegativeSearchRadiusHtmlValidation(TestData data) {
+        filterPanelFunctions.enterSearchRadius(data.getSearchRadius());
         filterPanelFunctions.blurSearchRadius();
 
         var validation = filterPanelFunctions.getSearchRadiusValidation();
@@ -270,9 +274,9 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
         softAssert.assertFalse(validation.valid(), "Negative search radius should be invalid under HTML constraints");
     }
 
-    @Test(description = "TCFP-015")
-    public void verifyNonNumericSearchRadiusHtmlInput() {
-        filterPanelFunctions.enterSearchRadius("abc");
+    @Test(description = "TCFP-015", dataProvider = "commonDataProvider")
+    public void verifyNonNumericSearchRadiusHtmlInput(TestData data) {
+        filterPanelFunctions.enterSearchRadius(data.getSearchRadius());
         var afterEntry = filterPanelFunctions.getSearchRadiusValidation();
         filterPanelFunctions.blurSearchRadius();
         var afterBlur = filterPanelFunctions.getSearchRadiusValidation();
@@ -283,9 +287,9 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
         softAssert.assertTrue(afterBlur.valid(), "An empty optional radius should satisfy HTML constraints");
     }
 
-    @Test(description = "TCFP-016")
-    public void verifyNegativeMinimumRatingHtmlValidation() {
-        filterPanelFunctions.enterMinRating("-1");
+    @Test(description = "TCFP-016", dataProvider = "commonDataProvider")
+    public void verifyNegativeMinimumRatingHtmlValidation(TestData data) {
+        filterPanelFunctions.enterMinRating(data.getMinRating());
         filterPanelFunctions.blurMinRating();
 
         var validation = filterPanelFunctions.getMinRatingValidation();
@@ -295,9 +299,9 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
         softAssert.assertFalse(validation.valid(), "Negative minimum rating should be invalid under HTML constraints");
     }
 
-    @Test(description = "TCFP-017")
-    public void verifyMinimumRatingAboveRangeHtmlValidation() {
-        filterPanelFunctions.enterMinRating("6");
+    @Test(description = "TCFP-017", dataProvider = "commonDataProvider")
+    public void verifyMinimumRatingAboveRangeHtmlValidation(TestData data) {
+        filterPanelFunctions.enterMinRating(data.getMinRating());
         filterPanelFunctions.blurMinRating();
 
         var validation = filterPanelFunctions.getMinRatingValidation();
@@ -310,44 +314,44 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
 
     @Test(description = "TCFP-018", dataProvider = "commonDataProvider", groups = {"filter-panel-diagnostic"})
     public void verifyDependentSubCategoryWhenMainCategoryChanges(TestData data) {
-        String homeAndOffice = data.getMainCategory();
-        String plumbing = data.getSubCategory();
-        String education = "Education";
+        String mainCategory = data.getMainCategory();
+        String initialSubCategoryInput = data.getSubCategory();
+        String nextMainCategory = data.getNextMainCategory();
 
-        filterPanelFunctions.selectMainCategory(homeAndOffice);
+        filterPanelFunctions.selectMainCategory(mainCategory);
         String initialMainCategory = filterPanelFunctions.getSelectMainCategory().trim();
-        softAssert.assertEquals(initialMainCategory, homeAndOffice,
-                "Home & Office Services must be selected before choosing Plumbing");
-        if (!homeAndOffice.equals(initialMainCategory)) {
+        softAssert.assertEquals(initialMainCategory, mainCategory,
+                mainCategory + " must be selected before choosing " + initialSubCategoryInput);
+        if (!mainCategory.equals(initialMainCategory)) {
             return;
         }
 
-        filterPanelFunctions.selectSubCategory(plumbing);
+        filterPanelFunctions.selectSubCategory(initialSubCategoryInput);
         String initialSubCategory = filterPanelFunctions.getSelectSubCategory().trim();
-        softAssert.assertEquals(initialSubCategory, plumbing,
-                "Plumbing must be selected before changing Main Category");
-        if (!plumbing.equals(initialSubCategory)) {
+        softAssert.assertEquals(initialSubCategory, initialSubCategoryInput,
+                initialSubCategoryInput + " must be selected before changing Main Category");
+        if (!initialSubCategoryInput.equals(initialSubCategory)) {
             return;
         }
         var previousOptions = filterPanelFunctions.getAvailableSubCategories();
 
-        filterPanelFunctions.selectMainCategory(education);
+        filterPanelFunctions.selectMainCategory(nextMainCategory);
         var subCategory = filterPanelFunctions.waitForSubCategoryRefresh(previousOptions);
-        Reporter.log("TCFP-018 - After selecting Education, available subcategories: "
+        Reporter.log("TCFP-018 - After selecting " + nextMainCategory + ", available subcategories: "
                 + subCategory.availableOptions() + ", selected label: [" + subCategory.selectedLabel()
                 + "], selected value: [" + subCategory.selectedValue() + "]", true);
 
         String selectedMainCategory = filterPanelFunctions.getSelectMainCategory().trim();
-        boolean plumbingAvailable = subCategory.availableOptions().contains(plumbing);
-        softAssert.assertEquals(selectedMainCategory, education, "Education should be selected");
-        softAssert.assertFalse(plumbingAvailable,
-                "Plumbing should no longer be selectable under Education");
-        softAssert.assertNotEquals(subCategory.selectedLabel(), plumbing,
-                "Plumbing should no longer be selected under Education");
+        boolean previousSubCategoryAvailable = subCategory.availableOptions().contains(initialSubCategoryInput);
+        softAssert.assertEquals(selectedMainCategory, nextMainCategory, nextMainCategory + " should be selected");
+        softAssert.assertFalse(previousSubCategoryAvailable,
+                initialSubCategoryInput + " should no longer be selectable under " + nextMainCategory);
+        softAssert.assertNotEquals(subCategory.selectedLabel(), initialSubCategoryInput,
+                initialSubCategoryInput + " should no longer be selected under " + nextMainCategory);
 
 
-        if (!education.equals(selectedMainCategory) || plumbingAvailable
-                || plumbing.equals(subCategory.selectedLabel())) {
+        if (!nextMainCategory.equals(selectedMainCategory) || previousSubCategoryAvailable
+                || initialSubCategoryInput.equals(subCategory.selectedLabel())) {
             return;
         }
         throw new SkipException("TCFP-018 - The dropdown state was logged. "
