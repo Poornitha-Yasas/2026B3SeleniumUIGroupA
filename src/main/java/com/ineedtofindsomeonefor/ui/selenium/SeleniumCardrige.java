@@ -172,6 +172,26 @@ public class SeleniumCardrige {
         select(locator).selectByVisibleText(visibleText);
     }
 
+    public void selectByVisibleTextWhenAvailable(By locator, String visibleText) {
+        Select dropdown;
+        try {
+            dropdown = wait(DEFAULT_TIMEOUT).until(webDriver -> {
+                WebElement element = webDriver.findElement(locator);
+                Select select = new Select(element);
+                boolean optionAvailable = select.getOptions().stream()
+                        .anyMatch(option -> option.getText().trim().equals(visibleText.trim()));
+                return element.isEnabled() && optionAvailable ? select : null;
+            });
+        } catch (TimeoutException exception) {
+            throw new IllegalStateException(
+                    "Dropdown option '" + visibleText + "' did not become available for " + locator,
+                    exception
+            );
+        }
+
+        dropdown.selectByVisibleText(visibleText);
+    }
+
     public void selectByValue(By locator, String value) {
         select(locator).selectByValue(value);
     }

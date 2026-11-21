@@ -81,4 +81,14 @@ public class AreaSpecificSearchTest extends NormalSearchBaseTest{
         softAssert.assertFalse(driver.getCurrentUrl().matches(".*[?&]category_id=[^&]+.*"),
                 "Searching by area alone should not apply a profession filter");
     }
+
+    @Test(description = "TC-AREA-007", dataProvider = "commonDataProvider", priority = 1)
+    public void verifySpecialCharacterSearchDisplaysNoResultsMessage(TestData testData) {
+        navigationFunctions.navigateToSearchPage();
+        SearchPage searchPage = searchFunctions.searchByLocation(testData.getLocation());
+
+        softAssert.assertEquals(searchPage.getNoResultsMessage(),
+                "No results. Try widening your filters.",
+                "The no-results message should be displayed for a special-character area search");
+    }
 }
