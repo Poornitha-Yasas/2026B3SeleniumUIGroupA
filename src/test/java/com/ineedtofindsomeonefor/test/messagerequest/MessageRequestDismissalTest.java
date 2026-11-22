@@ -1,5 +1,8 @@
 package com.ineedtofindsomeonefor.test.messagerequest;
 
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+
 import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -8,6 +11,8 @@ import org.testng.annotations.Test;
 import java.time.Duration;
 
 
+@Epic("INeedToFindSomeoneFor")
+@Feature("Message Request Dismissal")
 public class MessageRequestDismissalTest extends MessageRequestBaseTest {
     private static final long VISUAL_PAUSE_MS = Long.getLong("messageRequest.visualPauseMs", 1500L);
 

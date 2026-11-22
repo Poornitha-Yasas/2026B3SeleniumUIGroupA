@@ -6,12 +6,16 @@ import com.ineedtofindsomeonefor.ui.models.TestData;
 import com.ineedtofindsomeonefor.ui.pages.BothRegisterPage;
 import com.ineedtofindsomeonefor.ui.pages.EmailVerificationPage;
 import com.ineedtofindsomeonefor.ui.pages.SeekerRegisterPage;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 import org.openqa.selenium.JavascriptExecutor;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+@Epic("INeedToFindSomeoneFor")
+@Feature("Registration")
 public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     private NavigationFunctions navigationFunctions;
     private RegisterFunctions registerFunctions;

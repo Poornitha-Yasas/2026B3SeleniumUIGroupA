@@ -5,10 +5,14 @@ import com.ineedtofindsomeonefor.ui.functions.NavigationFunctions;
 import com.ineedtofindsomeonefor.ui.functions.SearchFunctions;
 import com.ineedtofindsomeonefor.ui.models.TestData;
 import com.ineedtofindsomeonefor.ui.pages.SearchPage;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 import org.openqa.selenium.TimeoutException;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
+@Epic("INeedToFindSomeoneFor")
+@Feature("Profession Search")
 public class ProfessionSpecificSearchTest extends NormalSearchBaseTest{
 
     private NavigationFunctions navigationFunctions;

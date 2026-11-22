@@ -1,5 +1,8 @@
 package com.ineedtofindsomeonefor.test.messagerequest;
 
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -10,6 +13,8 @@ import org.testng.annotations.Test;
 import java.time.Duration;
 
 
+@Epic("INeedToFindSomeoneFor")
+@Feature("Message Requests")
 public class MessageRequestTest extends MessageRequestBaseTest {
     private final By purposeSelect = By.xpath("//label[normalize-space()='Purpose']/following-sibling::select");
     private final By serviceInput = By.xpath("//label[normalize-space()='Service']/following-sibling::input");

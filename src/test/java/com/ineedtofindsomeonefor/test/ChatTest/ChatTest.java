@@ -4,11 +4,15 @@ package com.ineedtofindsomeonefor.test.ChatTest;
 import com.ineedtofindsomeonefor.test.BaseTest;
 import com.ineedtofindsomeonefor.ui.functions.chatFunctions;
 import com.ineedtofindsomeonefor.ui.utils.ConfigReader;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+@Epic("INeedToFindSomeoneFor")
+@Feature("Chats")
 public class ChatTest extends BaseTest {
 
     private chatFunctions chatFunctions;
