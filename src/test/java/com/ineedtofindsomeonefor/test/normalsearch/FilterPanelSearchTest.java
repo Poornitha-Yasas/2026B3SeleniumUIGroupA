@@ -2,6 +2,8 @@
 package com.ineedtofindsomeonefor.test.normalsearch;
 
 import com.ineedtofindsomeonefor.ui.functions.FilterPanelFunctions;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 import com.ineedtofindsomeonefor.ui.models.TestData;
 import com.ineedtofindsomeonefor.ui.utils.JsonHandler;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -14,6 +16,8 @@ import org.testng.SkipException;
 
 import java.time.Duration;
 
+@Epic("INeedToFindSomeoneFor")
+@Feature("Filter Panel Search")
 public class FilterPanelSearchTest extends NormalSearchBaseTest {
 
     public FilterPanelSearchTest() {

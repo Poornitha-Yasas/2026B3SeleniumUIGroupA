@@ -1,10 +1,15 @@
 package com.ineedtofindsomeonefor.test.messagerequest;
 
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.testng.annotations.Test;
 
 
+@Epic("INeedToFindSomeoneFor")
+@Feature("Message Request Validation")
 public class MessageRequestValidationTest extends MessageRequestBaseTest {
     private final By messageField = By.xpath("//label[normalize-space()='Message']/following-sibling::textarea");
     private final By sendButton = By.xpath("//button[normalize-space()='Send message']");

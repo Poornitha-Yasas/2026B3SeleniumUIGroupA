@@ -5,9 +5,13 @@ import com.ineedtofindsomeonefor.ui.functions.RegisterFunctions;
 import com.ineedtofindsomeonefor.ui.functions.SignInFunctions;
 import com.ineedtofindsomeonefor.ui.models.TestData;
 import com.ineedtofindsomeonefor.ui.pages.HomePage;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
+@Epic("INeedToFindSomeoneFor")
+@Feature("Sign In")
 public class SignInTest extends AuthenticationBaseTest{
 
     private SignInFunctions signInFunctions;

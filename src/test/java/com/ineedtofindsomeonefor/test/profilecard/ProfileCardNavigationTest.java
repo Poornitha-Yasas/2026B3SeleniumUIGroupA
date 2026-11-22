@@ -3,6 +3,8 @@ package com.ineedtofindsomeonefor.test.profilecard;
 import com.ineedtofindsomeonefor.test.normalsearch.NormalSearchBaseTest;
 import com.ineedtofindsomeonefor.ui.functions.NavigationFunctions;
 import com.ineedtofindsomeonefor.ui.pages.SearchPage;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -12,6 +14,8 @@ import org.testng.annotations.Test;
 import java.time.Duration;
 
 /** Positive and negative checks for View Profile navigation from search cards. */
+@Epic("INeedToFindSomeoneFor")
+@Feature("Profile Card Navigation")
 public class ProfileCardNavigationTest extends NormalSearchBaseTest {
     private final By requestDialog = By.xpath("//*[@role='dialog' and @aria-modal='true']");
     private final By requestDialogHeading = By.xpath("//*[@role='dialog']//h3");

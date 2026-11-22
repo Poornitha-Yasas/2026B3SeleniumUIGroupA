@@ -1,8 +1,12 @@
 package com.ineedtofindsomeonefor.test.myconsole;
 
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
 import org.testng.annotations.Test;
 import org.testng.Assert;
 
+@Epic("INeedToFindSomeoneFor")
+@Feature("My Console - Incoming Requests")
 public class IncomingRequestsTest extends MyConsoleBaseTest{
     public IncomingRequestsTest() {
         super();
