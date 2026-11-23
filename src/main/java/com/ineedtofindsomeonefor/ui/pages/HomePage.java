@@ -8,6 +8,7 @@ public class HomePage extends BasePage{
     SignInPage signInPage;
 
     private By greetingText = By.xpath("//span[@class='user-identity']");
+    private final By browseProfessionalsButton = By.xpath("//a[@href='/search?q=Plumbing']");
 
     public HomePage(WebDriver driver) {
 
@@ -19,4 +20,8 @@ public class HomePage extends BasePage{
         return selenium.getText(greetingText);
     }
 
+    public FilterPanelPage clickBrowseProfessionals(){
+        selenium.click(browseProfessionalsButton);
+        return new FilterPanelPage(driver);
+    }
 }

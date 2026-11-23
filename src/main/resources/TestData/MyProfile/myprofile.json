@@ -116,7 +116,7 @@
         "serviceLongitude": 80.5550,
         "serviceLocationTolerance": 0.01,
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -130,7 +130,7 @@
         "specialtyCategory": "IT & Digital",
         "specialtySubCategory": "Web/App Development",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -141,7 +141,7 @@
         "role": "professional",
         "specialtyRequiredMessage": "Please add at least one specialty for professional role",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -162,7 +162,7 @@
         "serviceLongitude": 80.2168,
         "serviceLocationTolerance": 0.01,
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -174,14 +174,14 @@
         "experienceInput": "abc",
         "experienceErrorPattern": "(?is)(?=.*(?:experience|years?))(?=.*(?:invalid|number|numeric|positive|negative|greater|minimum|at least|0)).*",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       },
       {
         "role": "professional",
         "experienceInput": "-2",
         "experienceErrorPattern": "(?is)(?=.*(?:experience|years?))(?=.*(?:invalid|number|numeric|positive|negative|greater|minimum|at least|0)).*",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -193,7 +193,7 @@
         "hourlyRate": "2500",
         "rateCurrency": "LKR",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -205,21 +205,21 @@
         "serviceRadiusInput": "0",
         "serviceRadiusErrorPattern": "(?is)(?=.*(?:radius|distance))(?=.*(?:invalid|number|numeric|positive|range|minimum|maximum|between|greater|less|at least|at most|exceed|limit)).*",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       },
       {
         "role": "professional",
         "serviceRadiusInput": "-5",
         "serviceRadiusErrorPattern": "(?is)(?=.*(?:radius|distance))(?=.*(?:invalid|number|numeric|positive|range|minimum|maximum|between|greater|less|at least|at most|exceed|limit)).*",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       },
       {
         "role": "professional",
         "serviceRadiusInput": "9999",
         "serviceRadiusErrorPattern": "(?is)(?=.*(?:radius|distance))(?=.*(?:invalid|number|numeric|positive|range|minimum|maximum|between|greater|less|at least|at most|exceed|limit)).*",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -234,7 +234,7 @@
         "mapDragOffsetY": -35,
         "serviceLocationTolerance": 0.002,
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -247,7 +247,7 @@
         "serviceLocationTolerance": 0.0001,
         "mapCenterTolerancePixels": 5,
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -259,7 +259,7 @@
         "mapClickOffsetX": 80,
         "mapClickOffsetY": 40,
         "serviceLocationTolerance": 0.002,
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -272,7 +272,7 @@
         "workDescription": "Fixed pipes and tiles",
         "workImage": "src/main/java/com/ineedtofindsomeonefor/ui/images/image02.jpeg",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -281,7 +281,7 @@
     "data": [
       {
         "role": "professional",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -294,7 +294,7 @@
         "workDescription": "Project details",
         "workTitleErrorPattern": "(?is)(?=.*\\btitle\\b)(?=.*(?:required|mandatory|empty|blank|provide|enter|missing)).*",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -313,7 +313,7 @@
           "src/main/java/com/ineedtofindsomeonefor/ui/images/work-limit-04.jpeg"
         ],
         "workImageLimitErrorPattern": "(?is)(?=.*(?:image|photo|picture))(?=.*(?:3|three))(?=.*(?:max|limit|only|up to|exceed|more than)).*",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -323,7 +323,7 @@
       {
         "role": "professional",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -333,7 +333,7 @@
       {
         "role": "professional",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000,
+        "stepDelayMs": 500,
         "workTitle": "Full Stack App Development",
         "workDescription": "React + Node.js project",
         "workImage": "src/main/java/com/ineedtofindsomeonefor/ui/images/image02.jpeg"
@@ -349,7 +349,7 @@
         "workTitle": "Preferred work",
         "workDescription": "Saved preferred work for verifying the two-work limit.",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   },
@@ -359,7 +359,7 @@
       {
         "role": "professional",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000,
+        "stepDelayMs": 500,
         "workTitle": "",
         "workDescription": "Details only",
         "workTitleErrorPattern": "(?is)(?=.*\\btitle\\b)(?=.*(?:required|mandatory|empty|blank|provide|enter|missing)).*"
@@ -372,7 +372,7 @@
       {
         "role": "professional",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000,
+        "stepDelayMs": 500,
         "workTitle": "Preferred image limit check",
         "workDescription": "Verify the maximum of three images per preferred work.",
         "workImages": [
@@ -391,7 +391,7 @@
       {
         "role": "professional",
         "profileUpdateMessage": "Profile updated.",
-        "stepDelayMs": 5000
+        "stepDelayMs": 500
       }
     ]
   }
