@@ -1463,6 +1463,11 @@ public class MyProfilePage extends BasePage {
         waitForUpdateMessage(expectedMessage, PROFILE_TIMEOUT);
     }
 
+    public void saveChanges(String expectedMessage, Duration timeout) {
+        clickSaveChanges();
+        waitForUpdateMessage(expectedMessage, timeout);
+    }
+
     public void clickSaveChanges() {
         selenium.scrollToElement(SAVE_CHANGES);
         selenium.click(SAVE_CHANGES);

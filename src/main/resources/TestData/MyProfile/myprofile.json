@@ -94,8 +94,9 @@
     "data": [
       {
         "role": "seeker",
-        "bioMaxLength": 500,
-        "bioTestLength": 501,
+        "bio": "Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length val Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length valid hbhbyeb  ebqdyyugyfg gedh bjhbe bhjdb hjbdhbqhjation. Automation bio length validation. Automation bio length val Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio gfgdfuewbfnjwn jeqnduebfl hbhjdb3hbhj3d hd 3jd3bd Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio gfgdfuewbfnjwn jeqnduebfl hbhjdb3hbhj3d hd 3jd3bd Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio gfgdfuewbfnjwn jeqnduebfl hbhjdb3hbhj3d hd 3jd3bd Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio gfgdfuewbfnjwn jeqnduebfl hbhjdb3hbhj3d hd 3jd3bd Automation bio length validation. Automation bio length validation. Automation bio length validation. Automation bio gfgdfuewbfnjwn jeqnduebfl hbhjdb3hbhj3d hd 3jd3bd  gdbeqybe bby  bjyb hbybb bjb bhbttv gvgv gghvh bh hjbuhkun trerctvbuy bhbnnnnn Automation",
+        "bioMaxLength": 2000,
+        "bioTestLength": 2001,
         "bioLengthErrorPattern": "(?is)(?=.*(?:\\bbio\\b|characters?|text|length))(?=.*(?:limit|maximum|\\bmax\\b|too long|exceed|at most|shorten)).*",
         "profileUpdateMessage": "Profile updated.",
         "stepDelayMs": 2000
@@ -129,6 +130,10 @@
         "comparisonSpecialtySubCategory": "Mathematics",
         "specialtyCategory": "IT & Digital",
         "specialtySubCategory": "Web/App Development",
+        "serviceLocationName": "Matara",
+        "serviceLatitude": 5.9549,
+        "serviceLongitude": 80.5550,
+        "serviceLocationTolerance": 0.01,
         "profileUpdateMessage": "Profile updated.",
         "stepDelayMs": 500
       }
@@ -192,6 +197,12 @@
         "role": "professional",
         "hourlyRate": "2500",
         "rateCurrency": "LKR",
+        "specialtyCategory": "Education",
+        "specialtySubCategory": "Mathematics",
+        "serviceLocationName": "Matara",
+        "serviceLatitude": 5.9549,
+        "serviceLongitude": 80.5550,
+        "serviceLocationTolerance": 0.01,
         "profileUpdateMessage": "Profile updated.",
         "stepDelayMs": 500
       }
@@ -232,6 +243,8 @@
         "mapClickOffsetY": 40,
         "mapDragOffsetX": 60,
         "mapDragOffsetY": -35,
+        "specialtyCategory": "Education",
+        "specialtySubCategory": "Mathematics",
         "serviceLocationTolerance": 0.002,
         "profileUpdateMessage": "Profile updated.",
         "stepDelayMs": 500
@@ -271,6 +284,12 @@
         "workTitle": "Plumbing Renovation",
         "workDescription": "Fixed pipes and tiles",
         "workImage": "src/main/java/com/ineedtofindsomeonefor/ui/images/image02.jpeg",
+        "specialtyCategory": "Education",
+        "specialtySubCategory": "Mathematics",
+        "serviceLocationName": "Matara",
+        "serviceLatitude": 5.9549,
+        "serviceLongitude": 80.5550,
+        "serviceLocationTolerance": 0.01,
         "profileUpdateMessage": "Profile updated.",
         "stepDelayMs": 500
       }
@@ -305,6 +324,12 @@
         "role": "professional",
         "workTitle": "Image upload limit check",
         "workDescription": "Verify the maximum of three images per work.",
+        "specialtyCategory": "Education",
+        "specialtySubCategory": "Mathematics",
+        "serviceLocationName": "Matara",
+        "serviceLatitude": 5.9549,
+        "serviceLongitude": 80.5550,
+        "serviceLocationTolerance": 0.01,
         "profileUpdateMessage": "Profile updated.",
         "workImages": [
           "src/main/java/com/ineedtofindsomeonefor/ui/images/work-limit-01.jpeg",

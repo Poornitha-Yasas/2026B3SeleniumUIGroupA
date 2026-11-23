@@ -115,9 +115,11 @@ public class SearchPage extends BasePage {
     }
 
     public void selectMainCategory(String mainCategory) {
-        selenium.waitUntilUrlContains("preferred_currency=");
         waitForOption(mainCategoryFilter, mainCategory);
         selenium.selectByVisibleText(mainCategoryFilter, mainCategory);
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .withMessage("Main category did not become selected: " + mainCategory)
+                .until(ignored -> mainCategory.equals(getMainCategoryFilter().trim()));
     }
 
     public String getMainCategoryFilter() {
@@ -132,8 +134,10 @@ public class SearchPage extends BasePage {
             normalizeCategoryIdParameter();
             return;
         }
-        waitForOption(subCategoryFilter, subCategory);
-        selenium.selectByVisibleText(subCategoryFilter, subCategory);
+        selenium.selectByVisibleTextWhenAvailable(subCategoryFilter, subCategory);
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .withMessage("Subcategory did not become selected: " + subCategory)
+                .until(ignored -> subCategory.equalsIgnoreCase(getSubCategoryFilter().trim()));
         selenium.waitUntilUrlContains("category_id=");
         normalizeCategoryIdParameter();
     }

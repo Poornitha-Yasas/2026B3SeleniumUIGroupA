@@ -1,6 +1,9 @@
 package com.ineedtofindsomeonefor.test.listeners;
 
 import org.testng.IExecutionListener;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -8,12 +11,14 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Properties;
 import java.util.Comparator;
+import java.util.Properties;
 import java.util.stream.Stream;
 
-/** Starts each TestNG launch with fresh Allure results while retaining report history. */
+/** Starts each TestNG launch with fresh results and a short rolling Allure trend. */
 public class AllureResultsCleaner implements IExecutionListener {
+    private static final int MAX_PREVIOUS_TREND_RUNS = 1;
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     @Override
     public void onExecutionStart() {
@@ -26,6 +31,7 @@ public class AllureResultsCleaner implements IExecutionListener {
             clearDirectory(resultsDirectory);
             if (Files.isDirectory(reportHistory)) {
                 copyDirectory(reportHistory, resultsDirectory.resolve("history"));
+                trimTrendHistory(resultsDirectory.resolve("history"));
             }
             writeReportMetadata(resultsDirectory);
         } catch (IOException exception) {
@@ -73,6 +79,23 @@ public class AllureResultsCleaner implements IExecutionListener {
                 if (!path.equals(directory)) {
                     Files.deleteIfExists(path);
                 }
+            }
+        }
+    }
+
+    private void trimTrendHistory(Path historyDirectory) throws IOException {
+        try (Stream<Path> files = Files.list(historyDirectory)) {
+            for (Path file : files.filter(path -> path.getFileName().toString().endsWith("-trend.json")).toList()) {
+                JsonNode history = OBJECT_MAPPER.readTree(file);
+                if (history == null || !history.isArray() || history.size() <= MAX_PREVIOUS_TREND_RUNS) {
+                    continue;
+                }
+
+                ArrayNode recentHistory = OBJECT_MAPPER.createArrayNode();
+                for (int index = 0; index < MAX_PREVIOUS_TREND_RUNS; index++) {
+                    recentHistory.add(history.get(index));
+                }
+                OBJECT_MAPPER.writeValue(file, recentHistory);
             }
         }
     }
