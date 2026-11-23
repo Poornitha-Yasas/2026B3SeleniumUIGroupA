@@ -354,12 +354,10 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
                 initialSubCategoryInput + " should no longer be selected under " + nextMainCategory);
 
 
-        if (!nextMainCategory.equals(selectedMainCategory) || previousSubCategoryAvailable
-                || initialSubCategoryInput.equals(subCategory.selectedLabel())) {
-            return;
-        }
-        throw new SkipException("TCFP-018 - The dropdown state was logged. "
-                + "The expected Subcategory reset behavior requires confirmation.");
+        softAssert.assertEquals(subCategory.selectedLabel(), "Any",
+                "Changing the main category should reset the dependent subcategory to Any");
+        softAssert.assertTrue(subCategory.selectedValue().isBlank(),
+                "No subcategory value should remain selected after changing the main category");
     }
 
     @Test(description = "TCFP-019", dataProvider = "commonDataProvider")
@@ -396,11 +394,12 @@ public class FilterPanelSearchTest extends NormalSearchBaseTest {
                 "Search URL should not contain invalid coordinates after entry: " + invalidAfterEntry);
         softAssert.assertTrue(invalidAfterBlur.isEmpty(),
                 "Search URL should not contain invalid coordinates after blur: " + invalidAfterBlur);
-        if (!invalidAfterEntry.isEmpty() || !invalidAfterBlur.isEmpty()) {
-            return;
-        }
-        throw new SkipException("TCFP-020 - Autocomplete and validation behavior require confirmation. "
-                + "The diagnostic checks URL coordinates only.");
+        softAssert.assertTrue(afterEntry.fieldState().contains(unknownLocation),
+                "The entered unknown location should remain in the location field");
+        softAssert.assertTrue(afterBlur.fieldState().contains(unknownLocation),
+                "The location field should retain the value after blur");
+        softAssert.assertTrue(afterBlur.url().contains("location="),
+                "The entered location should be reflected in the search URL");
     }
 
     @Test(description = "TCFP-021", dataProvider = "commonDataProvider")
