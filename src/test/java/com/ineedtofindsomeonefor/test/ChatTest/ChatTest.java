@@ -3,19 +3,41 @@ package com.ineedtofindsomeonefor.test.ChatTest;
 
 import com.ineedtofindsomeonefor.test.BaseTest;
 import com.ineedtofindsomeonefor.ui.functions.chatFunctions;
+import com.ineedtofindsomeonefor.ui.functions.NavigationFunctions;
+import com.ineedtofindsomeonefor.ui.functions.SignInFunctions;
+import com.ineedtofindsomeonefor.ui.models.TestData;
+import com.ineedtofindsomeonefor.ui.pages.HomePage;
 import com.ineedtofindsomeonefor.ui.utils.ConfigReader;
+import com.ineedtofindsomeonefor.ui.utils.JsonHandler;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
+
+import java.util.List;
 
 @Epic("INeedToFindSomeoneFor")
 @Feature("Chats")
 public class ChatTest extends BaseTest {
 
     private chatFunctions chatFunctions;
+
+    @BeforeClass(alwaysRun = true)
+    public void signInForChatTests() {
+        List<TestData> credentials = JsonHandler.getTestDataListById(
+                "TestData/Authentication/auth.json", "TC-001");
+        if (credentials.isEmpty()) {
+            throw new IllegalStateException("Authentication test data TC-001 was not found");
+        }
+        NavigationFunctions navigation = new NavigationFunctions(driver);
+        navigation.navigateToSignInPage();
+        HomePage home = new SignInFunctions(driver).signInUsingCredentials(
+                credentials.get(0).getLoginEmail(), credentials.get(0).getLoginPassword());
+        home.getGreetingText();
+    }
 
     @BeforeMethod
     public void openChatsPage() {

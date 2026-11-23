@@ -7,9 +7,14 @@ import com.ineedtofindsomeonefor.ui.models.TestData;
 import com.ineedtofindsomeonefor.ui.pages.SearchPage;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
+import org.openqa.selenium.By;
 import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
+
+import java.time.Duration;
 
 @Epic("INeedToFindSomeoneFor")
 @Feature("Profession Search")
@@ -26,6 +31,13 @@ public class ProfessionSpecificSearchTest extends NormalSearchBaseTest{
     public void initializeFunctions() {
         navigationFunctions = new NavigationFunctions(driver);
         searchFunctions = new SearchFunctions(driver);
+    }
+
+    @BeforeMethod(alwaysRun = true)
+    public void resetSearchState() {
+        // Re-mount the search page for every test. Find may navigate to the
+        // already-open SPA route without resetting its previous filter values.
+        driver.get("https://test.ineedtofindsomeonefor.com/");
     }
 
     @Test(description = "TC-PROF-001", dataProvider = "commonDataProvider")
@@ -63,7 +75,16 @@ public class ProfessionSpecificSearchTest extends NormalSearchBaseTest{
 
     @Test(description = "TC-PROF-004", dataProvider = "commonDataProvider")
     public void verifySelectedProfessionIdIsAppliedToSearchUrl(TestData testData) {
-        navigationFunctions.navigateToSearchPage();
+        // The landing-page Find link can leave this test on the home route
+        // when the full suite has repeatedly remounted the SPA. Open the
+        // search route directly and wait until its category options are ready.
+        driver.get("https://test.ineedtofindsomeonefor.com/search");
+        By mainCategoryOption = By.xpath("//label[normalize-space()='Main category']/following-sibling::select"
+                + "/option[normalize-space()='" + testData.getMainCategory() + "']");
+        new WebDriverWait(driver, Duration.ofSeconds(20))
+                .withMessage("Search page did not load the main category option: " + testData.getMainCategory())
+                .until(ignored -> !driver.findElements(mainCategoryOption).isEmpty());
+
         SearchPage searchPage = searchFunctions.searchByProfession(
                 testData.getMainCategory(), testData.getSubCategory());
         String selectedProfessionId = searchPage.getSubCategoryFilterValue();
@@ -73,9 +94,17 @@ public class ProfessionSpecificSearchTest extends NormalSearchBaseTest{
     }
 
     @Test(description = "TC-PROF-005", dataProvider = "commonDataProvider",
-            expectedExceptions = TimeoutException.class)
+            expectedExceptions = IllegalStateException.class)
     public void verifyUnknownProfessionCannotBeSelected(TestData testData) {
-        navigationFunctions.navigateToSearchPage();
+        // Load the search route directly so this validation test reaches the
+        // invalid sub-category check even after repeated SPA navigation in a suite run.
+        driver.get("https://test.ineedtofindsomeonefor.com/search");
+        By mainCategoryOption = By.xpath("//label[normalize-space()='Main category']/following-sibling::select"
+                + "/option[normalize-space()='" + testData.getMainCategory() + "']");
+        new WebDriverWait(driver, Duration.ofSeconds(20))
+                .withMessage("Search page did not load the main category option: " + testData.getMainCategory())
+                .until(ignored -> !driver.findElements(mainCategoryOption).isEmpty());
+
         SearchPage searchPage = new SearchPage(driver);
         searchPage.selectMainCategory(testData.getMainCategory());
         searchPage.selectSubCategory(testData.getSubCategory());
