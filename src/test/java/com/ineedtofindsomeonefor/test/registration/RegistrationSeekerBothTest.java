@@ -3,9 +3,9 @@ package com.ineedtofindsomeonefor.test.registration;
 import com.ineedtofindsomeonefor.ui.functions.NavigationFunctions;
 import com.ineedtofindsomeonefor.ui.functions.RegisterFunctions;
 import com.ineedtofindsomeonefor.ui.models.TestData;
-import com.ineedtofindsomeonefor.ui.pages.BothRegisterPage;
-import com.ineedtofindsomeonefor.ui.pages.EmailVerificationPage;
-import com.ineedtofindsomeonefor.ui.pages.SeekerRegisterPage;
+import com.ineedtofindsomeonefor.ui.pages.RegistrationPage;
+import com.ineedtofindsomeonefor.ui.pages.RegistrationPage;
+import com.ineedtofindsomeonefor.ui.pages.RegistrationPage;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import org.openqa.selenium.JavascriptExecutor;
@@ -14,13 +14,14 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+/**
+ * Covers Seeker and Both registration flows using values from the shared test data.
+ */
 @Epic("INeedToFindSomeoneFor")
 @Feature("Registration")
 public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     private NavigationFunctions navigationFunctions;
     private RegisterFunctions registerFunctions;
-
-
 
     @BeforeClass
     public void initializeFunctions() {
@@ -30,6 +31,7 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
 
     @BeforeMethod
     public void clearPreviousRegistrationSession() {
+        // Start each test without a session left by the previous registration.
         driver.get("https://test.ineedtofindsomeonefor.com/");
         ((JavascriptExecutor) driver).executeScript(
                 "localStorage.removeItem('authToken');"
@@ -39,25 +41,32 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
         driver.navigate().refresh();
     }
 
-    //1.Seeker account creation end to end flow
+    // REG-001: Create a Seeker account with the configured registration details.
+
+    /**
+     * @see RegisterFunctions#createAccountforSeeker
+     */
     @Test(description = "REG-001", dataProvider = "commonDataProvider", priority = 1)
     public void verifyCreateAccountForSeekerEndToEndFlow(TestData testData) {
         navigationFunctions.navigateToRegisterPage();
-        SeekerRegisterPage seekerRegisterPage = new SeekerRegisterPage(driver);
+        RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
         softAssert.assertEquals(seekerRegisterPage.getCreateAccountButtonText(), testData.getCreateAccountButton(),
                 "Create account button label should match the expected value");
 
-        seekerRegisterPage.typeRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
-        seekerRegisterPage.typeRegisterPassword(testData.getRegisterPassword());
-        seekerRegisterPage.typeDisplayName(testData.getDisplayName());
-        seekerRegisterPage.selectRegisteringAs(testData.getRegisteringAs());
-        seekerRegisterPage.typeBornCity(testData.getBornCity());
-        seekerRegisterPage.typeDetailsBio(testData.getDetailsBio());
-        seekerRegisterPage.clickCreateAccountButton();
+        testData.setRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
+        registerFunctions.createAccountforSeeker(
+                testData.getRegisterEmail(),
+                testData.getRegisterPassword(),
+                testData.getDisplayName(),
+                testData.getRegisteringAs(),
+                testData.getBornCity(),
+                testData.getDetailsBio(),
+                testData.getProfileImage()
+        );
 
         softAssert.assertTrue(registerFunctions.acceptAgreement(testData),
                 "Seeker agreement should be selected before continuing");
-        EmailVerificationPage emailVerificationPage = new EmailVerificationPage(driver);
+        RegistrationPage emailVerificationPage = new RegistrationPage(driver);
         softAssert.assertEquals(emailVerificationPage.getVerificationButtonText(),
                 testData.getVerificationButton(),
                 "Email verification button label should match the expected value");
@@ -66,44 +75,43 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
         );
     }
 
-    //2.Both account creation end to end flow
-    @Test(description = "REG-002", dataProvider = "commonDataProvider",priority = 2)
+    // REG-002: Create a Both account with the configured registration details.
+
+    /**
+     * @see RegisterFunctions#createAccountforBoth
+     */
+    @Test(description = "REG-002", dataProvider = "commonDataProvider", priority = 2)
     public void verifyCreateAccountForBothEndToEndFlow(TestData testData) {
         navigationFunctions.navigateToRegisterPage();
-        BothRegisterPage bothRegisterPage = new BothRegisterPage(driver);
+        RegistrationPage bothRegisterPage = new RegistrationPage(driver);
         softAssert.assertEquals(bothRegisterPage.getBothCreateAccountButtonText(), testData.getBothCreateAccountButton(),
                 "Create account button label should match the expected value");
 
-
-        bothRegisterPage.typeBothRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
-        bothRegisterPage.typeBothRegisterPassword(testData.getBothRegisterPassword());
-        bothRegisterPage.typeBothDisplayName(testData.getBothDisplayName());
-        bothRegisterPage.selectRegisteringAs(testData.getBothRole());
-        bothRegisterPage.selectBothSpecialCategory(testData.getBothSpecialCategory());
-        bothRegisterPage.selectBothSubCategory(testData.getBothSubCategory());
-        bothRegisterPage.typeBothExperience(testData.getBothExperiencedYears());
-        bothRegisterPage.typeBothHourlyRate(testData.getBothHourlyRate());
-        bothRegisterPage.typeBothPrimaryWorkArea(testData.getBothPrimaryWorkArea());
-        bothRegisterPage.typeBothPreferredArea(testData.getBothPreferredArea());
-        bothRegisterPage.selectBothRateCurrency(testData.getBothRateCurrency());
-        bothRegisterPage.typeBothServiceRadius(testData.getBothServiceRadius());
-        if (testData.isBothUseMyLocation()) {
-            bothRegisterPage.clickBothUseMyLocation();
-        }
-        if (testData.isBothClearPin()) {
-            bothRegisterPage.clickBothClearPin();
-        }
-        if (testData.isBothServiceLocationPin()) {
-            bothRegisterPage.clickBothServiceLocationPin();
-        }
-        bothRegisterPage.typeBothCity(testData.getBothCity());
-        //bothRegisterPage.typeBothCountry(testData.getBothCountry());
-        bothRegisterPage.typeBothBio(testData.getBothBio());
-        bothRegisterPage.clickBothCreateAccountButton();
+        testData.setBothRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
+        registerFunctions.createAccountforBoth(
+                testData.getBothRegisterEmail(),
+                testData.getBothRegisterPassword(),
+                testData.getBothDisplayName(),
+                testData.getBothRole(),
+                testData.getBothSpecialCategory(),
+                testData.getBothSubCategory(),
+                testData.getBothExperiencedYears(),
+                testData.getBothHourlyRate(),
+                testData.getBothPrimaryWorkArea(),
+                testData.getBothPreferredArea(),
+                testData.getBothRateCurrency(),
+                testData.getBothServiceRadius(),
+                testData.isBothServiceLocationPin(),
+                testData.isBothUseMyLocation(),
+                testData.isBothClearPin(),
+                testData.getBothCity(),
+                testData.getBothBio(),
+                testData.getProfileImage()
+        );
 
         softAssert.assertTrue(registerFunctions.acceptAgreement(testData),
                 "Both agreement should be selected before continuing");
-        EmailVerificationPage emailVerificationPage = new EmailVerificationPage(driver);
+        RegistrationPage emailVerificationPage = new RegistrationPage(driver);
         softAssert.assertEquals(emailVerificationPage.getVerificationButtonText(),
                 testData.getVerificationButton(),
                 "Email verification button label should match the expected value");
@@ -112,20 +120,23 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
         );
     }
 
-    //3.Verify the Email is mandatory for seeker account
+    // REG-003: Confirm that a Seeker account cannot be created without an email.
     @Test(description = "REG-003", dataProvider = "commonDataProvider", priority = 3)
     public void validateSeekerEmailIsMandatory(TestData testData) {
         navigationFunctions.navigateToRegisterPage();
-        SeekerRegisterPage seekerRegisterPage = new SeekerRegisterPage(driver);
+        RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
+        testData.setRegisterEmail(null);
         softAssert.assertEquals(seekerRegisterPage.getCreateAccountButtonText(), testData.getCreateAccountButton(),
                 "Create account button label should match the expected value");
 
-        seekerRegisterPage.typeRegisterPassword(testData.getRegisterPassword());
-        seekerRegisterPage.typeDisplayName(testData.getDisplayName());
-        seekerRegisterPage.selectRegisteringAs(testData.getRegisteringAs());
-        seekerRegisterPage.typeBornCity(testData.getBornCity());
-        seekerRegisterPage.typeDetailsBio(testData.getDetailsBio());
-        seekerRegisterPage.clickCreateAccountButton();
+        registerFunctions.createAccountforSeeker(
+                testData.getRegisterEmail(),
+                testData.getRegisterPassword(),
+                testData.getDisplayName(),
+                testData.getRegisteringAs(),
+                testData.getBornCity(),
+                testData.getDetailsBio()
+        );
 
         String validationMessage = seekerRegisterPage.waitForEmailValidationMessage();
         Assert.assertTrue(validationMessage != null && !validationMessage.isBlank(),
@@ -136,17 +147,21 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
                 "Missing seeker email must not proceed to email verification");
     }
 
-    //4.Verify the password is mandatory for seeker account
+    // REG-004: Confirm that a Seeker account cannot be created without a password.
     @Test(description = "REG-004", dataProvider = "commonDataProvider", priority = 4)
     public void validateSeekerPasswordIsMandatory(TestData testData) {
         navigationFunctions.navigateToRegisterPage();
-        SeekerRegisterPage seekerRegisterPage = new SeekerRegisterPage(driver);
-        seekerRegisterPage.typeRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
-        seekerRegisterPage.typeDisplayName(testData.getDisplayName());
-        seekerRegisterPage.selectRegisteringAs(testData.getRegisteringAs());
-        seekerRegisterPage.typeBornCity(testData.getBornCity());
-        seekerRegisterPage.typeDetailsBio(testData.getDetailsBio());
-        seekerRegisterPage.clickCreateAccountButton();
+        RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
+        testData.setRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
+        testData.setRegisterPassword(null);
+        registerFunctions.createAccountforSeeker(
+                testData.getRegisterEmail(),
+                testData.getRegisterPassword(),
+                testData.getDisplayName(),
+                testData.getRegisteringAs(),
+                testData.getBornCity(),
+                testData.getDetailsBio()
+        );
 
         String validationMessage = seekerRegisterPage.waitForPasswordValidationMessage();
         Assert.assertTrue(validationMessage != null && !validationMessage.isBlank(),
@@ -157,18 +172,19 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
                 "Missing seeker password must not proceed to email verification");
     }
 
-    //5.Duplicate Email verification for seeker account
+    // REG-005: Confirm that a previously registered Seeker email is rejected.
     @Test(description = "REG-005", dataProvider = "commonDataProvider", priority = 5)
     public void validateSeekerAccDuplicateEmail(TestData testData) {
         navigationFunctions.navigateToRegisterPage();
-        SeekerRegisterPage seekerRegisterPage = new SeekerRegisterPage(driver);
-        seekerRegisterPage.typeRegisterEmail(testData.getRegisterEmail());
-        seekerRegisterPage.typeRegisterPassword(testData.getRegisterPassword());
-        seekerRegisterPage.typeDisplayName(testData.getDisplayName());
-        seekerRegisterPage.selectRegisteringAs(testData.getRegisteringAs());
-        seekerRegisterPage.typeBornCity(testData.getBornCity());
-        seekerRegisterPage.typeDetailsBio(testData.getDetailsBio());
-        seekerRegisterPage.clickCreateAccountButton();
+        RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
+        registerFunctions.createAccountforSeeker(
+                testData.getRegisterEmail(),
+                testData.getRegisterPassword(),
+                testData.getDisplayName(),
+                testData.getRegisteringAs(),
+                testData.getBornCity(),
+                testData.getDetailsBio()
+        );
 
         Assert.assertTrue(seekerRegisterPage.waitForRegistrationOutcome(),
                 "Registration should show an error, agreement, or verification outcome");
@@ -194,38 +210,34 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
                 "Duplicate email must not open the registration agreement");
     }
 
-    //6.Verify the Email is mandatory for Both account
+    // REG-006: Confirm that a Both account cannot be created without an email.
     @Test(description = "REG-006", dataProvider = "commonDataProvider", priority = 6)
     public void validateBothAccEmailIsMandatory(TestData testData) {
         navigationFunctions.navigateToRegisterPage();
-        BothRegisterPage bothRegisterPage = new BothRegisterPage(driver);
+        RegistrationPage bothRegisterPage = new RegistrationPage(driver);
+        testData.setBothRegisterEmail(null);
         softAssert.assertEquals(bothRegisterPage.getBothCreateAccountButtonText(), testData.getBothCreateAccountButton(),
                 "Create account button label should match the expected value");
 
-        bothRegisterPage.typeBothRegisterPassword(testData.getBothRegisterPassword());
-        bothRegisterPage.typeBothDisplayName(testData.getBothDisplayName());
-        bothRegisterPage.selectRegisteringAs(testData.getBothRole());
-        bothRegisterPage.selectBothSpecialCategory(testData.getBothSpecialCategory());
-        bothRegisterPage.selectBothSubCategory(testData.getBothSubCategory());
-        bothRegisterPage.typeBothExperience(testData.getBothExperiencedYears());
-        bothRegisterPage.typeBothHourlyRate(testData.getBothHourlyRate());
-        bothRegisterPage.typeBothPrimaryWorkArea(testData.getBothPrimaryWorkArea());
-        bothRegisterPage.typeBothPreferredArea(testData.getBothPreferredArea());
-        bothRegisterPage.selectBothRateCurrency(testData.getBothRateCurrency());
-        bothRegisterPage.typeBothServiceRadius(testData.getBothServiceRadius());
-        if (testData.isBothUseMyLocation()) {
-            bothRegisterPage.clickBothUseMyLocation();
-        }
-        if (testData.isBothClearPin()) {
-            bothRegisterPage.clickBothClearPin();
-        }
-        if (testData.isBothServiceLocationPin()) {
-            bothRegisterPage.clickBothServiceLocationPin();
-        }
-        bothRegisterPage.typeBothCity(testData.getBothCity());
-        //bothRegisterPage.typeBothCountry(testData.getBothCountry());
-        bothRegisterPage.typeBothBio(testData.getBothBio());
-        bothRegisterPage.clickBothCreateAccountButton();
+        registerFunctions.createAccountforBoth(
+                testData.getBothRegisterEmail(),
+                testData.getBothRegisterPassword(),
+                testData.getBothDisplayName(),
+                testData.getBothRole(),
+                testData.getBothSpecialCategory(),
+                testData.getBothSubCategory(),
+                testData.getBothExperiencedYears(),
+                testData.getBothHourlyRate(),
+                testData.getBothPrimaryWorkArea(),
+                testData.getBothPreferredArea(),
+                testData.getBothRateCurrency(),
+                testData.getBothServiceRadius(),
+                testData.isBothServiceLocationPin(),
+                testData.isBothUseMyLocation(),
+                testData.isBothClearPin(),
+                testData.getBothCity(),
+                testData.getBothBio()
+        );
 
         String validationMessage = bothRegisterPage.waitForEmailValidationMessage();
         Assert.assertTrue(validationMessage != null && !validationMessage.isBlank(),
@@ -236,34 +248,32 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
                 "Missing Both email must not proceed to email verification");
     }
 
-    //7.Verify the password is mandatory for both account
+    // REG-007: Confirm that a Both account cannot be created without a password.
     @Test(description = "REG-007", dataProvider = "commonDataProvider", priority = 7)
     public void validateBothAccPasswordIsMandatory(TestData testData) {
         navigationFunctions.navigateToRegisterPage();
-        BothRegisterPage bothRegisterPage = new BothRegisterPage(driver);
-        bothRegisterPage.typeBothRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
-        bothRegisterPage.typeBothDisplayName(testData.getBothDisplayName());
-        bothRegisterPage.selectRegisteringAs(testData.getBothRole());
-        bothRegisterPage.selectBothSpecialCategory(testData.getBothSpecialCategory());
-        bothRegisterPage.selectBothSubCategory(testData.getBothSubCategory());
-        bothRegisterPage.typeBothExperience(testData.getBothExperiencedYears());
-        bothRegisterPage.typeBothHourlyRate(testData.getBothHourlyRate());
-        bothRegisterPage.typeBothPrimaryWorkArea(testData.getBothPrimaryWorkArea());
-        bothRegisterPage.typeBothPreferredArea(testData.getBothPreferredArea());
-        bothRegisterPage.selectBothRateCurrency(testData.getBothRateCurrency());
-        bothRegisterPage.typeBothServiceRadius(testData.getBothServiceRadius());
-        if (testData.isBothUseMyLocation()) {
-            bothRegisterPage.clickBothUseMyLocation();
-        }
-        if (testData.isBothClearPin()) {
-            bothRegisterPage.clickBothClearPin();
-        }
-        if (testData.isBothServiceLocationPin()) {
-            bothRegisterPage.clickBothServiceLocationPin();
-        }
-        bothRegisterPage.typeBothCity(testData.getBothCity());
-        bothRegisterPage.typeBothBio(testData.getBothBio());
-        bothRegisterPage.clickBothCreateAccountButton();
+        RegistrationPage bothRegisterPage = new RegistrationPage(driver);
+        testData.setBothRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
+        testData.setBothRegisterPassword(null);
+        registerFunctions.createAccountforBoth(
+                testData.getBothRegisterEmail(),
+                testData.getBothRegisterPassword(),
+                testData.getBothDisplayName(),
+                testData.getBothRole(),
+                testData.getBothSpecialCategory(),
+                testData.getBothSubCategory(),
+                testData.getBothExperiencedYears(),
+                testData.getBothHourlyRate(),
+                testData.getBothPrimaryWorkArea(),
+                testData.getBothPreferredArea(),
+                testData.getBothRateCurrency(),
+                testData.getBothServiceRadius(),
+                testData.isBothServiceLocationPin(),
+                testData.isBothUseMyLocation(),
+                testData.isBothClearPin(),
+                testData.getBothCity(),
+                testData.getBothBio()
+        );
 
         String validationMessage = bothRegisterPage.waitForPasswordValidationMessage();
         Assert.assertTrue(validationMessage != null && !validationMessage.isBlank(),
@@ -274,35 +284,30 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
                 "Missing Both password must not proceed to email verification");
     }
 
-    //8. Duplicate email validation for a Both account
+    // REG-008: Confirm that a previously registered Both email is rejected.
     @Test(description = "REG-008", dataProvider = "commonDataProvider", priority = 8)
     public void validateBothAccDuplicateEmail(TestData testData) {
         navigationFunctions.navigateToRegisterPage();
-        BothRegisterPage bothRegisterPage = new BothRegisterPage(driver);
-        bothRegisterPage.typeBothRegisterEmail(testData.getBothRegisterEmail());
-        bothRegisterPage.typeBothRegisterPassword(testData.getBothRegisterPassword());
-        bothRegisterPage.typeBothDisplayName(testData.getBothDisplayName());
-        bothRegisterPage.selectRegisteringAs(testData.getBothRole());
-        bothRegisterPage.selectBothSpecialCategory(testData.getBothSpecialCategory());
-        bothRegisterPage.selectBothSubCategory(testData.getBothSubCategory());
-        bothRegisterPage.typeBothExperience(testData.getBothExperiencedYears());
-        bothRegisterPage.typeBothHourlyRate(testData.getBothHourlyRate());
-        bothRegisterPage.typeBothPrimaryWorkArea(testData.getBothPrimaryWorkArea());
-        bothRegisterPage.typeBothPreferredArea(testData.getBothPreferredArea());
-        bothRegisterPage.selectBothRateCurrency(testData.getBothRateCurrency());
-        bothRegisterPage.typeBothServiceRadius(testData.getBothServiceRadius());
-        if (testData.isBothUseMyLocation()) {
-            bothRegisterPage.clickBothUseMyLocation();
-        }
-        if (testData.isBothClearPin()) {
-            bothRegisterPage.clickBothClearPin();
-        }
-        if (testData.isBothServiceLocationPin()) {
-            bothRegisterPage.clickBothServiceLocationPin();
-        }
-        bothRegisterPage.typeBothCity(testData.getBothCity());
-        bothRegisterPage.typeBothBio(testData.getBothBio());
-        bothRegisterPage.clickBothCreateAccountButton();
+        RegistrationPage bothRegisterPage = new RegistrationPage(driver);
+        registerFunctions.createAccountforBoth(
+                testData.getBothRegisterEmail(),
+                testData.getBothRegisterPassword(),
+                testData.getBothDisplayName(),
+                testData.getBothRole(),
+                testData.getBothSpecialCategory(),
+                testData.getBothSubCategory(),
+                testData.getBothExperiencedYears(),
+                testData.getBothHourlyRate(),
+                testData.getBothPrimaryWorkArea(),
+                testData.getBothPreferredArea(),
+                testData.getBothRateCurrency(),
+                testData.getBothServiceRadius(),
+                testData.isBothServiceLocationPin(),
+                testData.isBothUseMyLocation(),
+                testData.isBothClearPin(),
+                testData.getBothCity(),
+                testData.getBothBio()
+        );
 
         Assert.assertTrue(bothRegisterPage.waitForRegistrationOutcome(),
                 "Registration should show an error, agreement, or verification outcome");
@@ -326,5 +331,106 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
                 "Duplicate email must not proceed to email verification");
         Assert.assertFalse(bothRegisterPage.isRegistrationAgreementDisplayed(),
                 "Duplicate email must not open the registration agreement");
+    }
+
+    // REG-009: Switch from Seeker to Both, then complete a new Both registration.
+    @Test(description = "REG-009", dataProvider = "commonDataProvider", priority = 9)
+    public void changeRegistrationRoleFromSeekerToBothAndRegister(TestData testData) {
+        navigationFunctions.navigateToRegisterPage();
+        RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
+        RegistrationPage bothRegisterPage = new RegistrationPage(driver);
+
+        seekerRegisterPage.selectRegisteringAs("Seeker");
+        Assert.assertTrue(seekerRegisterPage.isSeekerRoleSelected(),
+                "Seeker should be selected before changing roles");
+        Assert.assertTrue(seekerRegisterPage.isRegistrationFormDisplayed(),
+                "The shared Seeker registration fields should be visible");
+
+        bothRegisterPage.selectRegisteringAs("Both");
+        Assert.assertTrue(bothRegisterPage.isBothRoleSelected(),
+                "Both should be selected after changing roles");
+        Assert.assertTrue(bothRegisterPage.areProfessionalFieldLabelsDisplayed(),
+                "Selecting Both should show the professional field labels");
+        Assert.assertTrue(bothRegisterPage.areProfessionalFieldsDisplayed(),
+                "Selecting Both should show the professional fields");
+
+        softAssert.assertEquals(bothRegisterPage.getBothCreateAccountButtonText(),
+                testData.getBothCreateAccountButton(),
+                "Create account button label should match the expected value");
+        testData.setBothRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
+        registerFunctions.createAccountforBoth(
+                testData.getBothRegisterEmail(),
+                testData.getBothRegisterPassword(),
+                testData.getBothDisplayName(),
+                testData.getBothRole(),
+                testData.getBothSpecialCategory(),
+                testData.getBothSubCategory(),
+                testData.getBothExperiencedYears(),
+                testData.getBothHourlyRate(),
+                testData.getBothPrimaryWorkArea(),
+                testData.getBothPreferredArea(),
+                testData.getBothRateCurrency(),
+                testData.getBothServiceRadius(),
+                testData.isBothServiceLocationPin(),
+                testData.isBothUseMyLocation(),
+                testData.isBothClearPin(),
+                testData.getBothCity(),
+                testData.getBothBio(),
+                testData.getProfileImage()
+        );
+
+        softAssert.assertTrue(registerFunctions.acceptAgreement(testData),
+                "Both agreements should be selected before continuing");
+        RegistrationPage emailVerificationPage = new RegistrationPage(driver);
+        softAssert.assertEquals(emailVerificationPage.getVerificationButtonText(),
+                testData.getVerificationButton(),
+                "Email verification button label should match the expected value");
+        registerFunctions.verifyEmailAndCode(testData.getVerificationCode());
+    }
+
+    // REG-010: Switch from Both to Seeker, then complete a new Seeker registration.
+    @Test(description = "REG-010", dataProvider = "commonDataProvider", priority = 10)
+    public void changeRegistrationRoleFromBothToSeekerAndRegister(TestData testData) {
+        navigationFunctions.navigateToRegisterPage();
+        RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
+        RegistrationPage bothRegisterPage = new RegistrationPage(driver);
+
+        bothRegisterPage.selectRegisteringAs("Both");
+        Assert.assertTrue(bothRegisterPage.isBothRoleSelected(),
+                "Both should be selected before changing roles");
+        Assert.assertTrue(bothRegisterPage.areProfessionalFieldLabelsDisplayed(),
+                "Both role should show the professional field labels");
+        Assert.assertTrue(bothRegisterPage.areProfessionalFieldsDisplayed(),
+                "Both role should show the professional fields");
+
+        seekerRegisterPage.selectRegisteringAs("Seeker");
+        Assert.assertTrue(seekerRegisterPage.isSeekerRoleSelected(),
+                "Seeker should be selected after changing roles");
+        Assert.assertTrue(bothRegisterPage.waitForProfessionalDetailsToHide(),
+                "Selecting Seeker should hide the Both-specific labels and fields");
+        Assert.assertTrue(seekerRegisterPage.isRegistrationFormDisplayed(),
+                "The shared Seeker registration fields should remain visible");
+
+        softAssert.assertEquals(seekerRegisterPage.getCreateAccountButtonText(),
+                testData.getCreateAccountButton(),
+                "Create account button label should match the expected value");
+        testData.setRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
+        registerFunctions.createAccountforSeeker(
+                testData.getRegisterEmail(),
+                testData.getRegisterPassword(),
+                testData.getDisplayName(),
+                testData.getRegisteringAs(),
+                testData.getBornCity(),
+                testData.getDetailsBio(),
+                testData.getProfileImage()
+        );
+
+        softAssert.assertTrue(registerFunctions.acceptAgreement(testData),
+                "Seeker agreement should be selected before continuing");
+        RegistrationPage emailVerificationPage = new RegistrationPage(driver);
+        softAssert.assertEquals(emailVerificationPage.getVerificationButtonText(),
+                testData.getVerificationButton(),
+                "Email verification button label should match the expected value");
+        registerFunctions.verifyEmailAndCode(testData.getVerificationCode());
     }
 }

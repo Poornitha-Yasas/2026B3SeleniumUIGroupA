@@ -1,6 +1,7 @@
 [
   {
     "tcId": "REG-001",
+    "description": "Successful Seeker registration using a generated email, configured profile details, agreement, and verification code.",
     "data": [
       {
         "registerPassword": "Test@123",
@@ -8,6 +9,7 @@
         "registeringAs": "Seeker",
         "bornCity": "Kurunegala",
         "detailsBio": "hiii",
+        "profileImage": "src/main/java/com/ineedtofindsomeonefor/ui/images/piyumi-prof-pic.jpg",
         "createAccountButton": "Create account",
         "selectTermsCheckbox": true,
         "clickAgreeButton": true,
@@ -19,6 +21,7 @@
   },
   {
     "tcId": "REG-002",
+    "description": "Successful Both registration using a generated email, professional and location details, agreements, and verification code.",
     "data": [
       {
         "bothRegisterPassword": "Test@123",
@@ -38,6 +41,7 @@
         "bothCity": "Kurunegala",
         "bothCountry": "Sri Lanka",
         "bothBio": "Hi All",
+        "profileImage": "src/main/java/com/ineedtofindsomeonefor/ui/images/piyumi-prof-pic2.jpg",
         "bothCreateAccountButton": "Create account",
         "selectTermsCheckbox": true,
         "clickAgreeButton": true,
@@ -49,6 +53,7 @@
   },
   {
     "tcId": "REG-003",
+    "description": "Seeker required-email validation; email is intentionally omitted while the other registration fields are populated.",
     "data": [
       {
         "registerPassword": "Test@123",
@@ -62,6 +67,7 @@
   },
   {
     "tcId": "REG-004",
+    "description": "Seeker required-password validation; password is intentionally omitted and email is generated at runtime.",
     "data": [
       {
         "displayName": "Pi",
@@ -73,6 +79,7 @@
   },
   {
     "tcId": "REG-005",
+    "description": "Duplicate Seeker email validation using the configured previously registered address.",
     "data": [
       {
         "registerEmail": "piyumick8789@gmail.com",
@@ -88,6 +95,7 @@
   },
   {
     "tcId": "REG-006",
+    "description": "Both-account required-email validation; email is intentionally omitted while professional fields are populated.",
     "data": [
       {
         "bothRegisterPassword": "Test@123",
@@ -118,6 +126,7 @@
   },
   {
     "tcId": "REG-007",
+    "description": "Both-account required-password validation; password is intentionally omitted and email is generated at runtime.",
     "data": [
       {
         "bothRegisterEmail": "user@example.com",
@@ -142,6 +151,7 @@
   },
   {
     "tcId": "REG-008",
+    "description": "Duplicate Both-account email validation using the configured previously registered address.",
     "data": [
       {
         "bothRegisterEmail": "piyumick8789@gmail.com",
@@ -164,6 +174,80 @@
         "bothBio": "Hi All",
         "selectTermsCheckbox": true,
         "clickAgreeButton": true
+      }
+    ]
+  },
+  {
+    "tcId": "REG-009",
+    "description": "Switch from Seeker to Both, fill the professional details, and complete registration.",
+    "data": [
+      {
+        "bothRegisterPassword": "Test@123",
+        "bothDisplayName": "Pi",
+        "bothRole": "Both",
+        "bothSpecialCategory": "Design",
+        "bothSubCategory": "Logo & Branding",
+        "bothExperiencedYears": "2",
+        "bothHourlyRate": "500",
+        "bothPrimaryWorkArea": "Colombo",
+        "bothPreferredArea": "Nugegoda",
+        "bothRateCurrency": "LKR",
+        "bothServiceRadius": "10",
+        "bothServiceLocationPin": true,
+        "bothUseMyLocation": true,
+        "bothClearPin": true,
+        "bothCity": "Kurunegala",
+        "bothCountry": "Sri Lanka",
+        "bothBio": "Hi All",
+        "profileImage": "src/main/java/com/ineedtofindsomeonefor/ui/images/piyumi-prof-pic2.jpg",
+        "bothCreateAccountButton": "Create account",
+        "selectTermsCheckbox": true,
+        "clickAgreeButton": true,
+        "verificationCode": "123456",
+        "verificationButton": "Verify and continue"
+      }
+    ]
+  },
+  {
+    "tcId": "REG-010",
+    "description": "Switch from Both to Seeker, fill the Seeker details, and complete registration.",
+    "data": [
+      {
+        "registerPassword": "Test@123",
+        "displayName": "Pi",
+        "registeringAs": "Seeker",
+        "bornCity": "Kurunegala",
+        "detailsBio": "hiii",
+        "profileImage": "src/main/java/com/ineedtofindsomeonefor/ui/images/piyumi-prof-pic.jpg",
+        "createAccountButton": "Create account",
+        "selectTermsCheckbox": true,
+        "clickAgreeButton": true,
+        "verificationCode": "123456",
+        "verificationButton": "Verify and continue"
+      }
+    ]
+  },
+  {
+    "tcId": "Google-001",
+    "description": "Dummy app profile details for first-time registration completed through Google sign-in. Google account credentials are configured separately.",
+    "data": [
+      {
+        "role": "Seeker",
+        "displayName": "Google Test User",
+        "city": "Kurunegala",
+        "bio": "Test profile created through Google registration.",
+        "googleEmailProperty": "GOOGLE_FIRST_TIME_EMAIL",
+        "googlePasswordProperty": "GOOGLE_FIRST_TIME_PASSWORD"
+      }
+    ]
+  },
+  {
+    "tcId": "Google-002",
+    "description": "Google sign-in for a user with an existing app account. Credential values are supplied securely through JVM properties or environment variables.",
+    "data": [
+      {
+        "googleEmailProperty": "GOOGLE_EXISTING_EMAIL",
+        "googlePasswordProperty": "GOOGLE_EXISTING_PASSWORD"
       }
     ]
   }
