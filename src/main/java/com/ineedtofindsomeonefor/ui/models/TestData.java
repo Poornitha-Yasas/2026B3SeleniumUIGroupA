@@ -74,6 +74,7 @@ public class TestData {
     private String bioLengthErrorPattern;
     private long stepDelayMs;
 
+    // Registration JSON fields are loaded by commonDataProvider into this model.
     private String registerEmail;
     private String registerPassword;
     private String registeringAs;
@@ -83,6 +84,8 @@ public class TestData {
     private String verificationEmail;
     private String verificationCode;
     private String verificationButton;
+    private String googleEmailProperty;
+    private String googlePasswordProperty;
 
     private String createAccountButton;
     private String bothCreateAccountButton;
