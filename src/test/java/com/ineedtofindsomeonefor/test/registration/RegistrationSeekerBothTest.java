@@ -1,17 +1,11 @@
 package com.ineedtofindsomeonefor.test.registration;
 
-import com.ineedtofindsomeonefor.ui.functions.NavigationFunctions;
 import com.ineedtofindsomeonefor.ui.functions.RegisterFunctions;
 import com.ineedtofindsomeonefor.ui.models.TestData;
 import com.ineedtofindsomeonefor.ui.pages.RegistrationPage;
-import com.ineedtofindsomeonefor.ui.pages.RegistrationPage;
-import com.ineedtofindsomeonefor.ui.pages.RegistrationPage;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
-import org.openqa.selenium.JavascriptExecutor;
 import org.testng.Assert;
-import org.testng.annotations.BeforeClass;
-import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 /**
@@ -20,41 +14,16 @@ import org.testng.annotations.Test;
 @Epic("INeedToFindSomeoneFor")
 @Feature("Registration")
 public class RegistrationSeekerBothTest extends RegistrationBaseTest {
-    private NavigationFunctions navigationFunctions;
-    private RegisterFunctions registerFunctions;
-
-    @BeforeClass
-    public void initializeFunctions() {
-        navigationFunctions = new NavigationFunctions(driver);
-        registerFunctions = new RegisterFunctions(driver);
-    }
-
-    @BeforeMethod
-    public void clearPreviousRegistrationSession() {
-        // Start each test without a session left by the previous registration.
-        driver.get("https://test.ineedtofindsomeonefor.com/");
-        ((JavascriptExecutor) driver).executeScript(
-                "localStorage.removeItem('authToken');"
-                        + "localStorage.removeItem('authRole');"
-                        + "window.dispatchEvent(new Event('auth-changed'));"
-        );
-        driver.navigate().refresh();
-    }
-
     // REG-001: Create a Seeker account with the configured registration details.
-
-    /**
-     * @see RegisterFunctions#createAccountforSeeker
-     */
-    @Test(description = "REG-001", dataProvider = "commonDataProvider", priority = 1)
+    @Test(description = "REG-001 - Seeker Account Creation E2E", dataProvider = "commonDataProvider", priority = 1)
     public void verifyCreateAccountForSeekerEndToEndFlow(TestData testData) {
-        navigationFunctions.navigateToRegisterPage();
+        registerFunctions.navigateToRegisterPage();
         RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
         softAssert.assertEquals(seekerRegisterPage.getCreateAccountButtonText(), testData.getCreateAccountButton(),
                 "Create account button label should match the expected value");
 
         testData.setRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
-        registerFunctions.createAccountforSeeker(
+        registerFunctions.createAccountForSeeker(
                 testData.getRegisterEmail(),
                 testData.getRegisterPassword(),
                 testData.getDisplayName(),
@@ -76,19 +45,15 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-002: Create a Both account with the configured registration details.
-
-    /**
-     * @see RegisterFunctions#createAccountforBoth
-     */
-    @Test(description = "REG-002", dataProvider = "commonDataProvider", priority = 2)
+    @Test(description = "REG-002 - Both Account Creation E2E", dataProvider = "commonDataProvider", priority = 2)
     public void verifyCreateAccountForBothEndToEndFlow(TestData testData) {
-        navigationFunctions.navigateToRegisterPage();
+        registerFunctions.navigateToRegisterPage();
         RegistrationPage bothRegisterPage = new RegistrationPage(driver);
         softAssert.assertEquals(bothRegisterPage.getBothCreateAccountButtonText(), testData.getBothCreateAccountButton(),
                 "Create account button label should match the expected value");
 
         testData.setBothRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
-        registerFunctions.createAccountforBoth(
+        registerFunctions.createAccountForBoth(
                 testData.getBothRegisterEmail(),
                 testData.getBothRegisterPassword(),
                 testData.getBothDisplayName(),
@@ -121,15 +86,15 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-003: Confirm that a Seeker account cannot be created without an email.
-    @Test(description = "REG-003", dataProvider = "commonDataProvider", priority = 3)
+    @Test(description = "REG-003 - Seeker Acc ,Email Mandatory", dataProvider = "commonDataProvider", priority = 3)
     public void validateSeekerEmailIsMandatory(TestData testData) {
-        navigationFunctions.navigateToRegisterPage();
+        registerFunctions.navigateToRegisterPage();
         RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
         testData.setRegisterEmail(null);
         softAssert.assertEquals(seekerRegisterPage.getCreateAccountButtonText(), testData.getCreateAccountButton(),
                 "Create account button label should match the expected value");
 
-        registerFunctions.createAccountforSeeker(
+        registerFunctions.createAccountForSeeker(
                 testData.getRegisterEmail(),
                 testData.getRegisterPassword(),
                 testData.getDisplayName(),
@@ -148,13 +113,13 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-004: Confirm that a Seeker account cannot be created without a password.
-    @Test(description = "REG-004", dataProvider = "commonDataProvider", priority = 4)
+    @Test(description = "REG-004 - Seeker Acc ,Password Mandatory", dataProvider = "commonDataProvider", priority = 4)
     public void validateSeekerPasswordIsMandatory(TestData testData) {
-        navigationFunctions.navigateToRegisterPage();
+        registerFunctions.navigateToRegisterPage();
         RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
         testData.setRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
         testData.setRegisterPassword(null);
-        registerFunctions.createAccountforSeeker(
+        registerFunctions.createAccountForSeeker(
                 testData.getRegisterEmail(),
                 testData.getRegisterPassword(),
                 testData.getDisplayName(),
@@ -173,11 +138,11 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-005: Confirm that a previously registered Seeker email is rejected.
-    @Test(description = "REG-005", dataProvider = "commonDataProvider", priority = 5)
-    public void validateSeekerAccDuplicateEmail(TestData testData) {
-        navigationFunctions.navigateToRegisterPage();
+    @Test(description = "REG-005 - Seeker Acc,Existing Email", dataProvider = "commonDataProvider", priority = 5)
+    public void validateSeekerAccExistingEmail(TestData testData) {
+        registerFunctions.navigateToRegisterPage();
         RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
-        registerFunctions.createAccountforSeeker(
+        registerFunctions.createAccountForSeeker(
                 testData.getRegisterEmail(),
                 testData.getRegisterPassword(),
                 testData.getDisplayName(),
@@ -211,15 +176,15 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-006: Confirm that a Both account cannot be created without an email.
-    @Test(description = "REG-006", dataProvider = "commonDataProvider", priority = 6)
+    @Test(description = "REG-006 - Both Acc, Email is Mandatory", dataProvider = "commonDataProvider", priority = 6)
     public void validateBothAccEmailIsMandatory(TestData testData) {
-        navigationFunctions.navigateToRegisterPage();
+        registerFunctions.navigateToRegisterPage();
         RegistrationPage bothRegisterPage = new RegistrationPage(driver);
         testData.setBothRegisterEmail(null);
         softAssert.assertEquals(bothRegisterPage.getBothCreateAccountButtonText(), testData.getBothCreateAccountButton(),
                 "Create account button label should match the expected value");
 
-        registerFunctions.createAccountforBoth(
+        registerFunctions.createAccountForBoth(
                 testData.getBothRegisterEmail(),
                 testData.getBothRegisterPassword(),
                 testData.getBothDisplayName(),
@@ -249,13 +214,13 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-007: Confirm that a Both account cannot be created without a password.
-    @Test(description = "REG-007", dataProvider = "commonDataProvider", priority = 7)
+    @Test(description = "REG-007 - Both Acc, Password is Mandatory", dataProvider = "commonDataProvider", priority = 7)
     public void validateBothAccPasswordIsMandatory(TestData testData) {
-        navigationFunctions.navigateToRegisterPage();
+        registerFunctions.navigateToRegisterPage();
         RegistrationPage bothRegisterPage = new RegistrationPage(driver);
         testData.setBothRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
         testData.setBothRegisterPassword(null);
-        registerFunctions.createAccountforBoth(
+        registerFunctions.createAccountForBoth(
                 testData.getBothRegisterEmail(),
                 testData.getBothRegisterPassword(),
                 testData.getBothDisplayName(),
@@ -285,11 +250,11 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-008: Confirm that a previously registered Both email is rejected.
-    @Test(description = "REG-008", dataProvider = "commonDataProvider", priority = 8)
-    public void validateBothAccDuplicateEmail(TestData testData) {
-        navigationFunctions.navigateToRegisterPage();
+    @Test(description = "REG-008 - Both Acc, Existing Email", dataProvider = "commonDataProvider", priority = 8)
+    public void validateBothAccExistingEmail(TestData testData) {
+        registerFunctions.navigateToRegisterPage();
         RegistrationPage bothRegisterPage = new RegistrationPage(driver);
-        registerFunctions.createAccountforBoth(
+        registerFunctions.createAccountForBoth(
                 testData.getBothRegisterEmail(),
                 testData.getBothRegisterPassword(),
                 testData.getBothDisplayName(),
@@ -334,9 +299,9 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-009: Switch from Seeker to Both, then complete a new Both registration.
-    @Test(description = "REG-009", dataProvider = "commonDataProvider", priority = 9)
+    @Test(description = "REG-009 - Change Role from Seeker to Both", dataProvider = "commonDataProvider", priority = 9)
     public void changeRegistrationRoleFromSeekerToBothAndRegister(TestData testData) {
-        navigationFunctions.navigateToRegisterPage();
+        registerFunctions.navigateToRegisterPage();
         RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
         RegistrationPage bothRegisterPage = new RegistrationPage(driver);
 
@@ -358,7 +323,7 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
                 testData.getBothCreateAccountButton(),
                 "Create account button label should match the expected value");
         testData.setBothRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
-        registerFunctions.createAccountforBoth(
+        registerFunctions.createAccountForBoth(
                 testData.getBothRegisterEmail(),
                 testData.getBothRegisterPassword(),
                 testData.getBothDisplayName(),
@@ -389,9 +354,9 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-010: Switch from Both to Seeker, then complete a new Seeker registration.
-    @Test(description = "REG-010", dataProvider = "commonDataProvider", priority = 10)
+    @Test(description = "REG-010 - Change Role from Both to Seeker", dataProvider = "commonDataProvider", priority = 10)
     public void changeRegistrationRoleFromBothToSeekerAndRegister(TestData testData) {
-        navigationFunctions.navigateToRegisterPage();
+        registerFunctions.navigateToRegisterPage();
         RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
         RegistrationPage bothRegisterPage = new RegistrationPage(driver);
 
@@ -415,7 +380,7 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
                 testData.getCreateAccountButton(),
                 "Create account button label should match the expected value");
         testData.setRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
-        registerFunctions.createAccountforSeeker(
+        registerFunctions.createAccountForSeeker(
                 testData.getRegisterEmail(),
                 testData.getRegisterPassword(),
                 testData.getDisplayName(),
@@ -432,5 +397,17 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
                 testData.getVerificationButton(),
                 "Email verification button label should match the expected value");
         registerFunctions.verifyEmailAndCode(testData.getVerificationCode());
+    }
+
+    // REG-011: Verify the password length and composition rules for a Seeker account.
+    @Test(description = "REG-011 - Seeker Password Length and Composition Rules")
+    public void validateSeekerPasswordLengthAndCompositionRules() {
+        registerFunctions.assertPasswordRuleCases("Seeker", assertionFilePath, "REG-011");
+    }
+
+    // REG-012: Verify the same password rules for a Both account.
+    @Test(description = "REG-012 - Both Password Length and Composition Rules")
+    public void validateBothPasswordLengthAndCompositionRules() {
+        registerFunctions.assertPasswordRuleCases("Both", assertionFilePath, "REG-012");
     }
 }
