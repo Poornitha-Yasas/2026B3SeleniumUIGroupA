@@ -400,13 +400,13 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-011: Verify the password length and composition rules for a Seeker account.
-    @Test(description = "REG-011 - Seeker Password Length and Composition Rules")
+    @Test(description = "REG-011 - Seeker Password Length and Composition Rules", priority = 11)
     public void validateSeekerPasswordLengthAndCompositionRules() {
         registerFunctions.assertPasswordRuleCases("Seeker", assertionFilePath, "REG-011");
     }
 
     // REG-012: Verify the same password rules for a Both account.
-    @Test(description = "REG-012 - Both Password Length and Composition Rules")
+    @Test(description = "REG-012 - Both Password Length and Composition Rules", priority = 12)
     public void validateBothPasswordLengthAndCompositionRules() {
         registerFunctions.assertPasswordRuleCases("Both", assertionFilePath, "REG-012");
     }
