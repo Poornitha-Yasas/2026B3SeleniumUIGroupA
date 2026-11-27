@@ -86,6 +86,9 @@ public class TestData {
     private String verificationButton;
     private String googleEmailProperty;
     private String googlePasswordProperty;
+    private String passwordTestDescription;
+    private boolean passwordExpectedValid;
+    private String passwordExpectedMessage;
 
     private String createAccountButton;
     private String bothCreateAccountButton;

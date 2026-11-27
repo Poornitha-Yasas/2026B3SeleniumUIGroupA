@@ -27,8 +27,6 @@
         "bothRegisterPassword": "Test@123",
         "bothDisplayName": "Pi",
         "bothRole": "Both",
-        "bothSpecialCategory": "Design",
-        "bothSubCategory": "Logo & Branding",
         "bothExperiencedYears": "2",
         "bothHourlyRate": "500",
         "bothPrimaryWorkArea": "Colombo",
@@ -224,6 +222,112 @@
         "clickAgreeButton": true,
         "verificationCode": "123456",
         "verificationButton": "Verify and continue"
+      }
+    ]
+  },
+  {
+    "tcId": "REG-011",
+    "description": "Password length and composition validation cases for the Seeker registration test.",
+    "data": [
+      {
+        "passwordTestDescription": "7 characters, below minimum",
+        "registerPassword": "Abcde1!",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      },
+      {
+        "passwordTestDescription": "9 characters meeting all requirements",
+        "registerPassword": "Abcdefg1!",
+        "passwordExpectedValid": true
+      },
+      {
+        "passwordTestDescription": "missing uppercase letter",
+        "registerPassword": "abcdefg1!",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      },
+      {
+        "passwordTestDescription": "missing number",
+        "registerPassword": "Abcdefgh!",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      },
+      {
+        "passwordTestDescription": "missing special character",
+        "registerPassword": "Abcdefg12",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      },
+      {
+        "passwordTestDescription": "only special characters",
+        "registerPassword": "!@#$%^&*",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      },
+      {
+        "passwordTestDescription": "only numbers",
+        "registerPassword": "123456789",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      },
+      {
+        "passwordTestDescription": "only lowercase letters",
+        "registerPassword": "abcdefghi",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      }
+    ]
+  },
+  {
+    "tcId": "REG-012",
+    "description": "Password length and composition validation cases for the Both registration test.",
+    "data": [
+      {
+        "passwordTestDescription": "7 characters, below minimum",
+        "registerPassword": "Abcde1!",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      },
+      {
+        "passwordTestDescription": "9 characters meeting all requirements",
+        "registerPassword": "Abcdefg1!",
+        "passwordExpectedValid": true
+      },
+      {
+        "passwordTestDescription": "missing uppercase letter",
+        "registerPassword": "abcdefg1!",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      },
+      {
+        "passwordTestDescription": "missing number",
+        "registerPassword": "Abcdefgh!",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      },
+      {
+        "passwordTestDescription": "missing special character",
+        "registerPassword": "Abcdefg12",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      },
+      {
+        "passwordTestDescription": "only special characters",
+        "registerPassword": "!@#$%^&*",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      },
+      {
+        "passwordTestDescription": "only numbers",
+        "registerPassword": "123456789",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
+      },
+      {
+        "passwordTestDescription": "only lowercase letters",
+        "registerPassword": "abcdefghi",
+        "passwordExpectedValid": false,
+        "passwordExpectedMessage": "Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character."
       }
     ]
   },

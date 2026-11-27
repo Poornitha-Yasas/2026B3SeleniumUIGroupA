@@ -5,6 +5,7 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.nio.file.Files;
@@ -118,6 +119,16 @@ public class RegistrationPage extends BasePage {
     /** Enters the shared password value on the registration form. */
     public void typeRegisterPassword(String value) {
         selenium.type(registerPassword, value);
+    }
+
+    /** Checks that the password input is visible while the user is entering a password. */
+    public boolean isRegisterPasswordDisplayed() {
+        return selenium.isDisplayed(registerPassword);
+    }
+
+    /** Checks the current input value without exposing it in test output. */
+    public boolean hasRegisterPasswordValue(String expectedValue) {
+        return expectedValue.equals(selenium.getValue(registerPassword));
     }
 
     /** Enters the account's display name. */
@@ -329,6 +340,34 @@ public class RegistrationPage extends BasePage {
     /** Selects the requested sub-category for a Both account. */
     public void selectBothSubCategory(String value) {
         selenium.selectByVisibleTextWhenAvailable(bothSubCategory, value);
+    }
+
+    /** Selects the first available category and its first available subcategory from the form. */
+    public void selectAnyBothSpecialty() {
+        selectFirstAvailableOption(bothSpecialCategory);
+        new WebDriverWait(driver, REGISTRATION_TIMEOUT)
+                .until(ignored -> selectFirstAvailableOptionIfPresent(bothSubCategory));
+    }
+
+    private void selectFirstAvailableOption(By dropdownLocator) {
+        new WebDriverWait(driver, REGISTRATION_TIMEOUT)
+                .until(ignored -> selectFirstAvailableOptionIfPresent(dropdownLocator));
+    }
+
+    private boolean selectFirstAvailableOptionIfPresent(By dropdownLocator) {
+        try {
+            Select dropdown = new Select(driver.findElement(dropdownLocator));
+            for (WebElement option : dropdown.getOptions()) {
+                String value = option.getAttribute("value");
+                if (option.isEnabled() && value != null && !value.isBlank()) {
+                    dropdown.selectByValue(value);
+                    return true;
+                }
+            }
+            return false;
+        } catch (org.openqa.selenium.StaleElementReferenceException ignored) {
+            return false;
+        }
     }
 
     /** Enters the number of years of professional experience. */

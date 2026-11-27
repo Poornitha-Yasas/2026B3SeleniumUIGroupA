@@ -20,6 +20,7 @@ import java.util.List;
 @Listeners(TestResultLogger.class)
 public class BaseTest {
 
+    protected static final String APP_URL = "https://test.ineedtofindsomeonefor.com/";
     protected final String assertionFilePath;
     protected WebDriver driver;
     protected SoftAssert softAssert;
@@ -36,7 +37,7 @@ public class BaseTest {
     public void openBrowser() {
         driver = BrowserFactory.createDriver();
         driver.manage().window().maximize();
-        driver.get("https://test.ineedtofindsomeonefor.com/");
+        driver.get(APP_URL);
     }
 
     @BeforeMethod(alwaysRun = true)
@@ -66,7 +67,8 @@ public class BaseTest {
 
     @DataProvider
     public Object[][] commonDataProvider(Method method) {
-        String testCaseId = method.getAnnotation(Test.class).description();
+        String testDescription = method.getAnnotation(Test.class).description();
+        String testCaseId = testDescription.split(" - ", 2)[0];
         List<TestData> testDataList = JsonHandler.getTestDataListById(assertionFilePath, testCaseId);
         Object[][] testDataArray = new Object[testDataList.size()][1];
 
