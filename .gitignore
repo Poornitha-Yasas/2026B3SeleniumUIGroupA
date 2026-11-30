@@ -39,6 +39,5 @@ build/
 allure-results/
 allure-report/
 .allure/
-
 ### Mac OS ###
 .DS_Store

@@ -16,6 +16,7 @@
         <allure.version>2.34.0</allure.version>
         <aspectj.version>1.9.25.1</aspectj.version>
         <allure.maven.version>2.15.0</allure.maven.version>
+        <mysql.connector.version>9.7.0</mysql.connector.version>
         <allure.results.dir>${project.basedir}/allure-results</allure.results.dir>
         <allure.report.dir>${project.basedir}/allure-report</allure.report.dir>
     </properties>
@@ -47,6 +48,11 @@
             <artifactId>jackson-databind</artifactId>
             <version>3.2.4</version>
             <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>${mysql.connector.version}</version>
         </dependency>
         <dependency>
             <groupId>io.qameta.allure</groupId>

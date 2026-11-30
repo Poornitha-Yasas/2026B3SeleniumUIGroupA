@@ -12,13 +12,13 @@ public class IncomingRequestsTest extends MyConsoleBaseTest{
         super();
     }
 
-    @Test(priority = 1)
+    @Test(description = "Verify Incoming Requests section is displayed")
     public void verifyIncomingRequestsSectionDisplayed() {
         softAssert.assertTrue(myConsoleFunctions.isIncomingRequestsDisplayed(), "Incoming Requests section should be displayed");
         softAssert.assertAll();
     }
 
-    @Test(priority = 2)
+    @Test(description = "Verify Incoming Requests count matches table rows")
     public void verifyIncomingRequestsCountMatchesTableRows() {
         int displayedCount = myConsoleFunctions.getIncomingRequestsCount();
         int tableRowCount = myConsoleFunctions.getIncomingRequestsRowsCount();
@@ -31,7 +31,7 @@ public class IncomingRequestsTest extends MyConsoleBaseTest{
         softAssert.assertAll();
     }
 
-    @Test(priority = 3)
+    @Test(description = "Verify empty message is displayed when there are no Incoming Requests")
     public void verifyEmptyMessageDisplayedWhenThereAreNoIncomingRequests() {
         if (myConsoleFunctions.getIncomingRequestsRowsCount() > 0) {
             return;
@@ -44,7 +44,7 @@ public class IncomingRequestsTest extends MyConsoleBaseTest{
         softAssert.assertAll();
     }
 
-    @Test(priority = 4)
+    @Test(description = "Verify an Incoming Request can be approved")
     public void verifyIncomingRequestCanBeApproved() {
         int rowIndex = myConsoleFunctions.getApprovableIncomingRequestRowIndex();
         Assert.assertTrue(rowIndex >= 0, "At least one approvable incoming request is required");
@@ -62,7 +62,7 @@ public class IncomingRequestsTest extends MyConsoleBaseTest{
         softAssert.assertAll();
     }
 
-    @Test(priority = 5)
+    @Test(description = "Verify an Incoming Request can be rejected")
     public void verifyIncomingRequestCanBeRejected() {
         int rowIndex = myConsoleFunctions.getRejectableIncomingRequestRowIndex();
         Assert.assertTrue(rowIndex >= 0, "At least one rejectable incoming request is required");
