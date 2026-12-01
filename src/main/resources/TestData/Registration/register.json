@@ -21,6 +21,7 @@
   },
   {
     "tcId": "REG-002",
+
     "description": "Successful Both registration using a generated email, professional and location details, agreements, and verification code.",
     "data": [
       {
@@ -93,32 +94,15 @@
   },
   {
     "tcId": "REG-006",
-    "description": "Both-account required-email validation; email is intentionally omitted while professional fields are populated.",
+    "description": "Both-account required-email validation; email is intentionally omitted.",
     "data": [
       {
         "bothRegisterPassword": "Test@123",
         "bothDisplayName": "Pi",
         "bothRole": "Both",
-        "bothSpecialCategory": "Design",
-        "bothSubCategory": "Logo & Branding",
-        "bothExperiencedYears": "2",
-        "bothHourlyRate": "500",
-        "bothPrimaryWorkArea": "Colombo",
-        "bothPreferredArea": "Nugegoda",
-        "bothRateCurrency": "LKR",
-        "bothServiceRadius": "10",
-        "bothServiceLocationPin": true,
-        "bothUseMyLocation": true,
-        "bothClearPin": true,
-        "bothCity": "Kurunegala",
-        "bothCountry": "Sri Lanka",
-        "bothBio":"Hi All",
         "bothCreateAccountButton": "Create account",
         "selectTermsCheckbox": true,
-        "clickAgreeButton": true,
-        "verificationEmail": "sanathkaushalya@gmail.com",
-        "verificationCode": "123456",
-        "verificationButton": "Verify and continue"
+        "clickAgreeButton": true
       }
     ]
   },
@@ -130,20 +114,7 @@
         "bothRegisterEmail": "user@example.com",
         "bothDisplayName": "Pi",
         "bothRole": "Both",
-        "bothSpecialCategory": "Design",
-        "bothSubCategory": "Logo & Branding",
-        "bothExperiencedYears": "2",
-        "bothHourlyRate": "500",
-        "bothPrimaryWorkArea": "Colombo",
-        "bothPreferredArea": "Nugegoda",
-        "bothRateCurrency": "LKR",
-        "bothServiceRadius": "10",
-        "bothServiceLocationPin": true,
-        "bothUseMyLocation": true,
-        "bothClearPin": true,
-        "bothCity": "Kurunegala",
-        "bothCountry": "Sri Lanka",
-        "bothBio": "Hi All"
+        "bothCreateAccountButton": "Create account"
       }
     ]
   },
@@ -156,8 +127,6 @@
         "bothRegisterPassword": "Test@123",
         "bothDisplayName": "Pi",
         "bothRole": "Both",
-        "bothSpecialCategory": "Design",
-        "bothSubCategory": "Logo & Branding",
         "bothExperiencedYears": "2",
         "bothHourlyRate": "500",
         "bothPrimaryWorkArea": "Colombo",
@@ -183,8 +152,6 @@
         "bothRegisterPassword": "Test@123",
         "bothDisplayName": "Pi",
         "bothRole": "Both",
-        "bothSpecialCategory": "Design",
-        "bothSubCategory": "Logo & Branding",
         "bothExperiencedYears": "2",
         "bothHourlyRate": "500",
         "bothPrimaryWorkArea": "Colombo",

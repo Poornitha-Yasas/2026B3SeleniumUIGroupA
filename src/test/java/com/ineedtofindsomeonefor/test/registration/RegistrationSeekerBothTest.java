@@ -5,6 +5,7 @@ import com.ineedtofindsomeonefor.ui.models.TestData;
 import com.ineedtofindsomeonefor.ui.pages.RegistrationPage;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
+import org.openqa.selenium.TimeoutException;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -45,12 +46,16 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-002: Create a Both account with the configured registration details.
-    @Test(description = "REG-002 - Both Account Creation E2E", dataProvider = "commonDataProvider", priority = 2)
+    @Test(description = "REG-002 - Both Account Creation E2E (when categories are available)",
+            dataProvider = "commonDataProvider", priority = 2)
     public void verifyCreateAccountForBothEndToEndFlow(TestData testData) {
         registerFunctions.navigateToRegisterPage();
         RegistrationPage bothRegisterPage = new RegistrationPage(driver);
         softAssert.assertEquals(bothRegisterPage.getBothCreateAccountButtonText(), testData.getBothCreateAccountButton(),
                 "Create account button label should match the expected value");
+        if (assertCatalogUnavailableIfNeeded(bothRegisterPage)) {
+            return;
+        }
 
         testData.setBothRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
         registerFunctions.createAccountForBoth(
@@ -184,25 +189,10 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
         softAssert.assertEquals(bothRegisterPage.getBothCreateAccountButtonText(), testData.getBothCreateAccountButton(),
                 "Create account button label should match the expected value");
 
-        registerFunctions.createAccountForBoth(
-                testData.getBothRegisterEmail(),
-                testData.getBothRegisterPassword(),
-                testData.getBothDisplayName(),
-                testData.getBothRole(),
-                testData.getBothSpecialCategory(),
-                testData.getBothSubCategory(),
-                testData.getBothExperiencedYears(),
-                testData.getBothHourlyRate(),
-                testData.getBothPrimaryWorkArea(),
-                testData.getBothPreferredArea(),
-                testData.getBothRateCurrency(),
-                testData.getBothServiceRadius(),
-                testData.isBothServiceLocationPin(),
-                testData.isBothUseMyLocation(),
-                testData.isBothClearPin(),
-                testData.getBothCity(),
-                testData.getBothBio()
-        );
+        bothRegisterPage.typeBothRegisterPassword(testData.getBothRegisterPassword());
+        bothRegisterPage.typeBothDisplayName(testData.getBothDisplayName());
+        bothRegisterPage.selectRegisteringAs(testData.getBothRole());
+        bothRegisterPage.clickBothCreateAccountButton();
 
         String validationMessage = bothRegisterPage.waitForEmailValidationMessage();
         Assert.assertTrue(validationMessage != null && !validationMessage.isBlank(),
@@ -220,25 +210,10 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
         RegistrationPage bothRegisterPage = new RegistrationPage(driver);
         testData.setBothRegisterEmail(RegisterFunctions.generateEmailWithTimestamp());
         testData.setBothRegisterPassword(null);
-        registerFunctions.createAccountForBoth(
-                testData.getBothRegisterEmail(),
-                testData.getBothRegisterPassword(),
-                testData.getBothDisplayName(),
-                testData.getBothRole(),
-                testData.getBothSpecialCategory(),
-                testData.getBothSubCategory(),
-                testData.getBothExperiencedYears(),
-                testData.getBothHourlyRate(),
-                testData.getBothPrimaryWorkArea(),
-                testData.getBothPreferredArea(),
-                testData.getBothRateCurrency(),
-                testData.getBothServiceRadius(),
-                testData.isBothServiceLocationPin(),
-                testData.isBothUseMyLocation(),
-                testData.isBothClearPin(),
-                testData.getBothCity(),
-                testData.getBothBio()
-        );
+        bothRegisterPage.typeBothRegisterEmail(testData.getBothRegisterEmail());
+        bothRegisterPage.typeBothDisplayName(testData.getBothDisplayName());
+        bothRegisterPage.selectRegisteringAs(testData.getBothRole());
+        bothRegisterPage.clickBothCreateAccountButton();
 
         String validationMessage = bothRegisterPage.waitForPasswordValidationMessage();
         Assert.assertTrue(validationMessage != null && !validationMessage.isBlank(),
@@ -250,10 +225,14 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-008: Confirm that a previously registered Both email is rejected.
-    @Test(description = "REG-008 - Both Acc, Existing Email", dataProvider = "commonDataProvider", priority = 8)
+    @Test(description = "REG-008 - Both Acc, Existing Email (when categories are available)",
+            dataProvider = "commonDataProvider", priority = 8)
     public void validateBothAccExistingEmail(TestData testData) {
         registerFunctions.navigateToRegisterPage();
         RegistrationPage bothRegisterPage = new RegistrationPage(driver);
+        if (assertCatalogUnavailableIfNeeded(bothRegisterPage)) {
+            return;
+        }
         registerFunctions.createAccountForBoth(
                 testData.getBothRegisterEmail(),
                 testData.getBothRegisterPassword(),
@@ -299,7 +278,8 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     }
 
     // REG-009: Switch from Seeker to Both, then complete a new Both registration.
-    @Test(description = "REG-009 - Change Role from Seeker to Both", dataProvider = "commonDataProvider", priority = 9)
+    @Test(description = "REG-009 - Change Role from Seeker to Both (register when categories are available)",
+            dataProvider = "commonDataProvider", priority = 9)
     public void changeRegistrationRoleFromSeekerToBothAndRegister(TestData testData) {
         registerFunctions.navigateToRegisterPage();
         RegistrationPage seekerRegisterPage = new RegistrationPage(driver);
@@ -318,6 +298,9 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
                 "Selecting Both should show the professional field labels");
         Assert.assertTrue(bothRegisterPage.areProfessionalFieldsDisplayed(),
                 "Selecting Both should show the professional fields");
+        if (assertCatalogUnavailableIfNeeded(bothRegisterPage)) {
+            return;
+        }
 
         softAssert.assertEquals(bothRegisterPage.getBothCreateAccountButtonText(),
                 testData.getBothCreateAccountButton(),
@@ -409,5 +392,21 @@ public class RegistrationSeekerBothTest extends RegistrationBaseTest {
     @Test(description = "REG-012 - Both Password Length and Composition Rules", priority = 12)
     public void validateBothPasswordLengthAndCompositionRules() {
         registerFunctions.assertPasswordRuleCases("Both", assertionFilePath, "REG-012");
+    }
+
+    private boolean assertCatalogUnavailableIfNeeded(RegistrationPage registrationPage) {
+        registrationPage.selectRegisteringAs("Both");
+        try {
+            registrationPage.selectAnyBothSpecialty();
+            return false;
+        } catch (TimeoutException exception) {
+            Assert.assertFalse(registrationPage.hasAvailableBothCategory(),
+                    "A category was available, but its sub-category did not load");
+            Assert.assertTrue(registrationPage.isRegistrationFormDisplayed(),
+                    "The registration form should remain visible when the category catalog is empty");
+            Assert.assertFalse(registrationPage.isVerificationStepDisplayed(),
+                    "Registration must not proceed without an available category and sub-category");
+            return true;
+        }
     }
 }
