@@ -17,8 +17,21 @@ public final class BrowserFactory {
             throw new IllegalStateException("Driver is already initialized for this thread");
         }
         ChromeOptions options = new ChromeOptions();
+        if (Boolean.getBoolean("headless")) {
+            options.addArguments("--headless=new");
+        }
+        if (System.getProperty("os.name", "").toLowerCase().contains("linux")) {
+            options.addArguments("--no-sandbox", "--disable-dev-shm-usage");
+        }
         options.setExperimentalOption("excludeSwitches", List.of("disable-background-networking", "test-type"));
         options.setExperimentalOption("prefs", Map.of("profile.default_content_setting_values.geolocation", 1));
+        if (Boolean.getBoolean("headless")) {
+            options.addArguments("--headless=new");
+            options.addArguments("--window-size=1920,1080");
+            options.addArguments("--disable-gpu");
+            options.addArguments("--no-sandbox");
+            options.addArguments("--disable-dev-shm-usage");
+        }
         WebDriver driver = new ChromeDriver(options);
         DRIVER.set(driver);
         return driver;

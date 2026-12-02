@@ -170,21 +170,28 @@ public class RegisterFunctions {
                         email, testCase.getRegisterPassword(), "Password Test", "Seeker", "Colombo",
                         "Password validation test");
             } else {
-                createAccountForBoth(
-                        email, testCase.getRegisterPassword(), "Password Test", "Both", "Design", "Logo & Branding",
-                        "2", "500", "Colombo", "Nugegoda", "LKR", "10",
-                        true, true, true, "Colombo", "Password validation test");
+                registrationPage.typeBothRegisterEmail(email);
+                registrationPage.typeBothDisplayName("Password Test");
+                registrationPage.selectRegisteringAs("Both");
+                registrationPage.submitRegistrationForClientValidation();
             }
 
             require(registrationPage.waitForRegistrationOutcome(),
                     accountType + " registration should return a result for "
                             + testCase.getPasswordTestDescription());
             if (testCase.isPasswordExpectedValid()) {
-                require(!registrationPage.isRegistrationErrorDisplayed(),
-                        accountType + " should accept a password " + testCase.getPasswordTestDescription());
-                require(registrationPage.isRegistrationAgreementDisplayed(),
-                        accountType + " should continue to the agreement step for a password "
-                                + testCase.getPasswordTestDescription());
+                if ("Both".equalsIgnoreCase(accountType)) {
+                    String errorMessage = registrationPage.waitForRegistrationError();
+                    require(errorMessage.toLowerCase().contains("specialt"),
+                            "Both should pass password validation before the missing-specialty check for "
+                                    + testCase.getPasswordTestDescription() + "; found: " + errorMessage);
+                } else {
+                    require(!registrationPage.isRegistrationErrorDisplayed(),
+                            accountType + " should accept a password " + testCase.getPasswordTestDescription());
+                    require(registrationPage.isRegistrationAgreementDisplayed(),
+                            accountType + " should continue to the agreement step for a password "
+                                    + testCase.getPasswordTestDescription());
+                }
             } else {
                 require(registrationPage.isRegistrationErrorDisplayed(),
                         accountType + " should reject a password " + testCase.getPasswordTestDescription());

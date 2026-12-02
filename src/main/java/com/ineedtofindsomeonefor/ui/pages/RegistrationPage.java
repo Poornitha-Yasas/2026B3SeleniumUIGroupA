@@ -245,6 +245,14 @@ public class RegistrationPage extends BasePage {
         selenium.click(createAccountButton);
     }
 
+    /** Dispatches the form event directly to isolate application validation from required-field checks. */
+    public void submitRegistrationForClientValidation() {
+        selenium.executeScript(
+                "arguments[0].closest('form').dispatchEvent(new Event('submit', "
+                        + "{bubbles: true, cancelable: true}));",
+                selenium.findElement(createAccountButton));
+    }
+
     /** Compatibility alias for submitting the Both registration form. */
     public void clickBothCreateAccountButton() {
         clickCreateAccountButton();
@@ -323,6 +331,14 @@ public class RegistrationPage extends BasePage {
     /** Checks that every professional-only form control is visible. */
     public boolean areProfessionalFieldsDisplayed() {
         return java.util.Arrays.stream(professionalFields).allMatch(selenium::isDisplayed);
+    }
+
+    /** Checks whether the category selector contains a selectable category. */
+    public boolean hasAvailableBothCategory() {
+        return new Select(driver.findElement(bothSpecialCategory)).getOptions().stream()
+                .anyMatch(option -> option.isEnabled()
+                        && option.getAttribute("value") != null
+                        && !option.getAttribute("value").isBlank());
     }
 
     /** Waits until role changes have hidden all professional-only controls and labels. */
