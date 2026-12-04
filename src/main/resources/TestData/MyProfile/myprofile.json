@@ -300,6 +300,10 @@
     "data": [
       {
         "role": "professional",
+        "workTitle": "Work limit verification",
+        "workDescription": "Saved work entry for checking the two-work maximum.",
+        "workImage": "src/main/java/com/ineedtofindsomeonefor/ui/images/image02.jpeg",
+        "profileUpdateMessage": "Profile updated.",
         "stepDelayMs": 500
       }
     ]
