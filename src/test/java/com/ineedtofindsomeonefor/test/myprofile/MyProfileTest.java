@@ -33,7 +33,7 @@ import java.util.regex.Pattern;
 public class MyProfileTest extends MyProfileBaseTest {
 
     @Story("TC_001 - Update profile with valid data")
-    @Test(description = "TC_001", dataProvider = "commonDataProvider")
+    @Test(description = "TC_001", dataProvider = "commonDataProvider", priority = 1)
     public void verifyUserCanUpdateProfileWithValidData(TestData testData) {
         MyProfilePage profile = myProfilePage;
         profile.selectRole(testData.getRole());
@@ -66,7 +66,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_002 - Verify email cannot be edited")
-    @Test(description = "TC_002", dataProvider = "commonDataProvider")
+    @Test(description = "TC_002", dataProvider = "commonDataProvider", priority = 2)
     public void verifyEmailFieldCannotBeEdited(TestData testData) {
         myProfilePage.selectRole(testData.getRole());
         String originalEmail = myProfilePage.getEmail();
@@ -93,7 +93,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_003 - Upload a valid profile picture")
-    @Test(description = "TC_003", dataProvider = "commonDataProvider")
+    @Test(description = "TC_003", dataProvider = "commonDataProvider", priority = 3)
     public void verifyUploadingValidProfilePicture(TestData testData) {
         myProfilePage.selectRole(testData.getRole());
         myProfilePage.chooseProfilePicture(testData.getProfileImage());
@@ -127,7 +127,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_004 - Reject an oversized profile picture")
-    @Test(description = "TC_004", dataProvider = "commonDataProvider")
+    @Test(description = "TC_004", dataProvider = "commonDataProvider", priority = 4)
     public void verifyOversizedProfilePictureIsRejected(TestData testData) throws IOException {
         Path image = Path.of(testData.getProfileImage()).toAbsolutePath().normalize();
         if (testData.isGenerateOversizedImage()) {
@@ -181,7 +181,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_005 - Reject a PDF as a profile picture")
-    @Test(description = "TC_005", dataProvider = "commonDataProvider")
+    @Test(description = "TC_005", dataProvider = "commonDataProvider", priority = 5)
     public void verifyPdfProfilePictureIsRejected(TestData testData) throws IOException {
         Path uploadFile = Path.of(testData.getProfileImage()).toAbsolutePath().normalize();
         Assert.assertTrue(Files.isRegularFile(uploadFile), "Upload file not found: " + uploadFile);
@@ -223,7 +223,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_006 - Require a display name")
-    @Test(description = "TC_006", dataProvider = "commonDataProvider")
+    @Test(description = "TC_006", dataProvider = "commonDataProvider", priority = 6)
     public void verifyDisplayNameIsRequired(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -274,7 +274,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_007 - Reject an invalid country code")
-    @Test(description = "TC_007", dataProvider = "commonDataProvider")
+    @Test(description = "TC_007", dataProvider = "commonDataProvider", priority = 7)
     public void verifyInvalidCountryCodeIsRejected(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -345,7 +345,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_008 - Reject an invalid city")
-    @Test(description = "TC_008", dataProvider = "commonDataProvider")
+    @Test(description = "TC_008", dataProvider = "commonDataProvider", priority = 8)
     public void verifyInvalidCityIsRejected(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -408,7 +408,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_009 - Enforce the bio character limit")
-    @Test(description = "TC_009", dataProvider = "commonDataProvider")
+    @Test(description = "TC_009", dataProvider = "commonDataProvider", priority = 9)
     public void verifyBioCharacterLimitIsEnforced(TestData testData) throws InterruptedException {
         int maximumLength = testData.getBioMaxLength();
         int attemptedLength = testData.getBioTestLength();
@@ -494,7 +494,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_010 - Save and persist work areas")
-    @Test(description = "TC_010", dataProvider = "commonDataProvider")
+    @Test(description = "TC_010", dataProvider = "commonDataProvider", priority = 10)
     public void verifyWorkAreasAreSavedAndPersist(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -592,7 +592,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_011 - Select specialty category and subcategory")
-    @Test(description = "TC_011", dataProvider = "commonDataProvider")
+    @Test(description = "TC_011", dataProvider = "commonDataProvider", priority = 11)
     public void verifySpecialtyCategoryAndSubcategorySelection(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -728,7 +728,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_012 - Require specialty for a professional profile")
-    @Test(description = "TC_012", dataProvider = "commonDataProvider")
+    @Test(description = "TC_012", dataProvider = "commonDataProvider", priority = 12)
     public void verifySpecialtyIsRequiredForProfessionalProfile(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -809,7 +809,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_013 - Add tags using Enter, comma, and button")
-    @Test(description = "TC_013", dataProvider = "commonDataProvider")
+    @Test(description = "TC_013", dataProvider = "commonDataProvider", priority = 13)
     public void verifyTagAdditionUsingEnterCommaAndButton(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -979,7 +979,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_014 - Reject nonnumeric and negative experience")
-    @Test(description = "TC_014", dataProvider = "commonDataProvider")
+    @Test(description = "TC_014", dataProvider = "commonDataProvider", priority = 14)
     public void verifyExperienceRejectsNonNumericAndNegativeValues(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -1079,7 +1079,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_015 - Save hourly rate and currency")
-    @Test(description = "TC_015", dataProvider = "commonDataProvider")
+    @Test(description = "TC_015", dataProvider = "commonDataProvider", priority = 15)
     public void verifyHourlyRateAndCurrencyAreSaved(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -1186,7 +1186,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_016 - Reject service radius outside allowed range")
-    @Test(description = "TC_016", dataProvider = "commonDataProvider")
+    @Test(description = "TC_016", dataProvider = "commonDataProvider", priority = 16)
     public void verifyServiceRadiusRejectsOutOfRangeValues(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -1289,7 +1289,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_017 - Place and drag the service location pin")
-    @Test(description = "TC_017", dataProvider = "commonDataProvider")
+    @Test(description = "TC_017", dataProvider = "commonDataProvider", priority = 17)
     public void verifyServiceLocationPinPlacementAndDragging(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         double tolerance = testData.getServiceLocationTolerance();
@@ -1380,7 +1380,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_018 - Set and save location using browser geolocation")
-    @Test(description = "TC_018", dataProvider = "commonDataProvider")
+    @Test(description = "TC_018", dataProvider = "commonDataProvider", priority = 18)
     public void verifyUseMyLocationSetsAndSavesServicePin(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -1482,7 +1482,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_019 - Clear the service location pin")
-    @Test(description = "TC_019", dataProvider = "commonDataProvider")
+    @Test(description = "TC_019", dataProvider = "commonDataProvider", priority = 19)
     public void verifyClearPinRemovesMarkerAndCoordinates(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         double tolerance = testData.getServiceLocationTolerance();
@@ -1547,7 +1547,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_020 - Add and save a valid last work entry")
-    @Test(description = "TC_020", dataProvider = "commonDataProvider")
+    @Test(description = "TC_020", dataProvider = "commonDataProvider", priority = 20)
     public void verifyAddingAndSavingValidLastWorkEntry(TestData testData) throws InterruptedException, IOException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -1679,7 +1679,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_021 - Prevent adding more than two last works")
-    @Test(description = "TC_021", dataProvider = "commonDataProvider")
+    @Test(description = "TC_021", dataProvider = "commonDataProvider", priority = 21)
     public void verifyUserCannotAddMoreThanTwoLastWorks(TestData testData) throws InterruptedException, IOException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -1796,7 +1796,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_022 - Require a title for last work")
-    @Test(description = "TC_022", dataProvider = "commonDataProvider")
+    @Test(description = "TC_022", dataProvider = "commonDataProvider", priority = 22)
     public void verifyLastWorkTitleIsRequired(TestData testData) throws InterruptedException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
@@ -1928,7 +1928,7 @@ public class MyProfileTest extends MyProfileBaseTest {
     }
 
     @Story("TC_023 - Allow up to three images for last work")
-    @Test(description = "TC_023", dataProvider = "commonDataProvider")
+    @Test(description = "TC_023", dataProvider = "commonDataProvider", priority = 23)
     public void verifyLastWorkAllowsMaximumThreeImages(TestData testData) throws InterruptedException, IOException {
         long stepDelayMs = testData.getStepDelayMs();
         Assert.assertTrue(stepDelayMs >= 0, "stepDelayMs must be zero or greater");
