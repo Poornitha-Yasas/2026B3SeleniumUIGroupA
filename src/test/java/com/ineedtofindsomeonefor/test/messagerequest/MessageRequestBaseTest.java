@@ -2,10 +2,10 @@ package com.ineedtofindsomeonefor.test.messagerequest;
 
 import com.ineedtofindsomeonefor.test.BaseTest;
 import com.ineedtofindsomeonefor.ui.functions.NavigationFunctions;
+import com.ineedtofindsomeonefor.ui.functions.MessageRequestFunctions;
 import com.ineedtofindsomeonefor.ui.functions.SignInFunctions;
 import com.ineedtofindsomeonefor.ui.models.TestData;
 import com.ineedtofindsomeonefor.ui.pages.HomePage;
-import com.ineedtofindsomeonefor.ui.pages.SearchPage;
 import com.ineedtofindsomeonefor.ui.utils.JsonHandler;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -20,6 +20,7 @@ import java.util.List;
 public class MessageRequestBaseTest extends BaseTest {
     protected final By requestDialog = By.xpath("//*[@role='dialog' and @aria-modal='true']");
     protected final By closeButton = By.xpath("//button[@aria-label='Close request contact modal']");
+    protected MessageRequestFunctions messageRequestFunctions;
 
     public MessageRequestBaseTest() {
         super("TestData/Authentication/auth.json");
@@ -48,9 +49,10 @@ public class MessageRequestBaseTest extends BaseTest {
 
     /** Opens one search card's message form, dismissing only a leftover form from a prior test. */
     protected void openMessageRequestFromSearchCard() {
+        messageRequestFunctions = new MessageRequestFunctions(driver);
         closeRequestDialogIfOpen();
         new NavigationFunctions(driver).navigateToSearchPage();
-        new SearchPage(driver).clickFirstMessageButton();
+        messageRequestFunctions.openFromFirstSearchResult();
         new WebDriverWait(driver, Duration.ofSeconds(15))
                 .withMessage("The result card did not open the message request form; current URL: "
                         + driver.getCurrentUrl())
