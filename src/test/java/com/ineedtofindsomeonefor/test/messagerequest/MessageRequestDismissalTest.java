@@ -3,7 +3,6 @@ package com.ineedtofindsomeonefor.test.messagerequest;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 
-import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.Test;
@@ -16,18 +15,15 @@ import java.time.Duration;
 public class MessageRequestDismissalTest extends MessageRequestBaseTest {
     private static final long VISUAL_PAUSE_MS = Long.getLong("messageRequest.visualPauseMs", 1500L);
 
-    private final By sentForApproval = By.xpath("//*[normalize-space()='Sent for approval.']");
-    private final By cancelButton = By.xpath("//button[normalize-space()='Cancel']");
-
     @Test(description = "TC-MSG-002: Cancel closes the request form without sending")
     public void cancelClosesRequestForm() {
         openMessageRequestFromSearchCard();
         pauseForVisualCheck();
-        driver.findElement(cancelButton).click();
+        messageRequestFunctions.cancel();
 
         softAssert.assertTrue(waitForRequestDialogToClose(), "Cancel should close the dialog");
         pauseForVisualCheck();
-        softAssert.assertTrue(driver.findElements(sentForApproval).isEmpty(),
+        softAssert.assertFalse(messageRequestFunctions.isSentForApprovalPresent(),
                 "Cancel should not submit the request");
         softAssert.assertAll();
     }
@@ -36,11 +32,11 @@ public class MessageRequestDismissalTest extends MessageRequestBaseTest {
     public void closeControlClosesRequestForm() {
         openMessageRequestFromSearchCard();
         pauseForVisualCheck();
-        driver.findElement(closeButton).click();
+        messageRequestFunctions.close();
 
         softAssert.assertTrue(waitForRequestDialogToClose(), "Close should dismiss the dialog");
         pauseForVisualCheck();
-        softAssert.assertTrue(driver.findElements(sentForApproval).isEmpty(),
+        softAssert.assertFalse(messageRequestFunctions.isSentForApprovalPresent(),
                 "Close should not submit the request");
         softAssert.assertAll();
     }
